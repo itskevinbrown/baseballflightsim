@@ -1,0 +1,88 @@
+---
+title: "ballpark-elevations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ballpark-elevations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup, echo = FALSE}
+# library(baseballflightsim)
+```
+
+# MLB Ballpark Elevations
+
+## Why elevation data is provided as reference only
+
+To avoid potential issues with historical data accuracy, this elevation data is
+provided for reference in documentation rather than as a dataset in the package. 
+Teams occasionally move ballparks or play in temporary venues (e.g., Tampa Bay 
+Rays playing at Steinbrenner Field in 2025 due to hurricane damage), which 
+means a lookup table could provide incorrect elevation data for historical data.
+
+Users should specify the `elevation` parameter based on the actual ballpark 
+conditions relevant to their specific dataset and time period.
+
+## Elevation Reference Table
+
+```{r, echo = FALSE}
+park_data <- data.frame(
+  stringsAsFactors = FALSE,
+     statcast_code = c("ATH","ATL","AZ","BAL",
+                       "BOS","CHC","CIN","CLE","COL","CWS","DET","HOU","KC",
+                       "LAA","LAD","MIA","MIL","MIN","NYM","NYY","PHI",
+                       "PIT","SD","SEA","SF","STL","TB","TEX","TOR",
+                       "WSH"),
+              team = c("Athletics","Atlanta Braves",
+                       "Arizona Diamondbacks","Baltimore Orioles",
+                       "Boston Red Sox","Chicago Cubs","Cincinnati Reds",
+                       "Cleveland Guardians","Colorado Rockies","Chicago White Sox",
+                       "Detroit Tigers","Houston Astros","Kansas City Royals",
+                       "Los Angeles Angels","Los Angeles Dodgers","Miami Marlins",
+                       "Milwaukee Brewers","Minnesota Twins","New York Mets",
+                       "New York Yankees","Philadelphia Phillies",
+                       "Pittsburgh Pirates","San Diego Padres","Seattle Mariners",
+                       "San Francisco Giants","St. Louis Cardinals","Tampa Bay Rays",
+                       "Texas Rangers","Toronto Blue Jays",
+                       "Washington Nationals"),
+              park = c("Sutter Health Park",
+                       "Truist Park","Chase Field","Oriole Park at Camden Yards",
+                       "Fenway Park","Wrigley Field","Great American Ball Park",
+                       "Progressive Field","Coors Field","Rate Field",
+                       "Comerica Park","Daikin Park","Kauffman Stadium",
+                       "Angel Stadium","Dodger Stadium","LoanDepot Park",
+                       "American Family Field","Target Field","Citi Field","Yankee Stadium",
+                       "Citizens Bank Park","PNC Park","Petco Park",
+                       "T-Mobile Park","Oracle Park","Busch Stadium","Tropicana Field",
+                       "Globe Life Field","Rogers Centre","Nationals Park"),
+      elevation_ft = c(20L,1001L,1086L,33L,21L,
+                       595L,535L,653L,5190L,595L,600L,45L,865L,151L,515L,
+                       10L,597L,815L,10L,55L,20L,780L,23L,10L,0L,460L,
+                       15L,278L,270L,35L)
+)
+
+park_data <- park_data[order(-park_data$elevation_ft), ]
+```
+
+```{r echo = FALSE}
+knitr::kable(park_data, caption = "MLB Ballpark Elevations (2025)", row.names = FALSE)
+```
+
+## Usage examples
+
+```{r}
+# Simulate at Coors Field elevation
+# simulate_endpoint(exit_velo = 105, launch_angle = 25, elev_ft = 5190)
+
+# Simulate at sea level (most ballparks)  
+# simulate_endpoint(exit_velo = 105, launch_angle = 25, elev_ft = 21)
+```
+
