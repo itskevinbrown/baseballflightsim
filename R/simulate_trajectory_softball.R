@@ -1,8 +1,8 @@
-#' Calculate baseball flight endpoint values
+#' Calculate softball flight trajectory
 #'
 #' @description
-#' `simulate_trajectory` simulates full trajectory of a batted ball.
-#' Returns all endpoints from  [simulate_endpoint()] as well
+#' `simulate_trajectory_softball` simulates the full trajectory of a batted softball.
+#' Returns all endpoints from [simulate_endpoint_softball()] as well
 #' as the full trajectory.
 #'
 #' @param exit_velo Exit velocity in mph. The speed of the ball immediately after leaving the bat.
@@ -19,8 +19,8 @@
 #' @param circumference Circumference of the ball, in inches.
 #'
 #' @details
-#' This function implements the same physics-based trajectory simulation as found in
-#' `simulate_endpoint()`, but with circumference and mass of a fast-pitch softball.
+#' This function implements the same physics-based trajectory simulation as
+#' `simulate_trajectory()`, but with the circumference and mass of a fast-pitch softball.
 #' The defaults are 12.0625 inches for circumference and 6.625 oz for mass.
 #'
 #' The simulation accounts for:
@@ -74,7 +74,7 @@
 #'
 #' batted_balls %>%
 #'   rowwise() %>%
-#'   mutate(trajectory = list(calc_traj_endpoint(exit_velo = launch_speed,
+#'   mutate(trajectory = list(simulate_trajectory_softball(exit_velo = launch_speed,
 #'                                              launch_angle = launch_angle,
 #'                                              spray_angle = spray_angle,
 #'                                              handedness = stand))) %>%

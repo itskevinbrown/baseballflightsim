@@ -47,7 +47,7 @@ A list containing distance, bearing, hangtime, max_height,
 x landing point, and y landing point
 }
 \description{
-\code{simulate_endpoint_softball()} simulates the distance, hang time, final bearing, and maximum height of a baseball in flight.
+\code{simulate_endpoint_softball()} simulates the distance, hang time, final bearing, and maximum height of a softball in flight.
 }
 \details{
 This function implements the same physics-based trajectory simulation as found in
@@ -95,7 +95,7 @@ batted_balls <- dplyr::tribble(
 
 batted_balls \%>\%
   rowwise() \%>\%
-  mutate(trajectory = list(calc_traj_endpoint(exit_velo = launch_speed,
+  mutate(trajectory = list(simulate_endpoint_softball(exit_velo = launch_speed,
                                              launch_angle = launch_angle,
                                              spray_angle = spray_angle,
                                              handedness = stand))) \%>\%

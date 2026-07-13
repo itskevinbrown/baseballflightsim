@@ -1,7 +1,7 @@
 #' Calculate softball flight endpoint values
 #'
 #' @description
-#' `simulate_endpoint_softball()` simulates the distance, hang time, final bearing, and maximum height of a baseball in flight.
+#' `simulate_endpoint_softball()` simulates the distance, hang time, final bearing, and maximum height of a softball in flight.
 #'
 #' @param exit_velo Exit velocity in mph. The speed of the ball immediately after leaving the bat.
 #' @param launch_angle Launch angle in degrees above the field.
@@ -72,7 +72,7 @@
 #'
 #' batted_balls %>%
 #'   rowwise() %>%
-#'   mutate(trajectory = list(calc_traj_endpoint(exit_velo = launch_speed,
+#'   mutate(trajectory = list(simulate_endpoint_softball(exit_velo = launch_speed,
 #'                                              launch_angle = launch_angle,
 #'                                              spray_angle = spray_angle,
 #'                                              handedness = stand))) %>%

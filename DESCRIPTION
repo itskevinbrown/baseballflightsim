@@ -1,6 +1,6 @@
 Package: baseballflightsim
 Type: Package
-Title: What the Package Does (Title Case)
+Title: Baseball and Softball Flight Trajectory Simulator
 Version: 0.1.0
 Authors@R: c(
     person(
@@ -9,9 +9,10 @@ Authors@R: c(
       role = c("aut", "cre")
     )
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
-License: What license is it under?
+Description: Simulates physics-based flight trajectories of batted baseballs and
+    softballs, incorporating air resistance, Magnus effect from ball spin, and
+    environmental factors including temperature, humidity, elevation, and wind.
+License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 RoxygenNote: 7.3.2

@@ -2,7 +2,7 @@
 % Please edit documentation in R/simulate_trajectory.R
 \name{simulate_trajectory}
 \alias{simulate_trajectory}
-\title{Calculate baseball flight endpoint values}
+\title{Calculate baseball flight trajectory}
 \usage{
 simulate_trajectory(
   exit_velo,
@@ -68,21 +68,21 @@ The simulation accounts for:
 }
 \examples{
 # Simple home run trajectory
-calc_traj_endpoint(exit_velo = 105, launch_angle = 28)
+simulate_trajectory(exit_velo = 105, launch_angle = 28)
 
 # Line drive to left field
-calc_traj_endpoint(exit_velo = 100, launch_angle = 15,
+simulate_trajectory(exit_velo = 100, launch_angle = 15,
                    spray_angle = 20, handedness = "R")
 
 # Effect of weather conditions (hot, humid day)
-calc_traj_endpoint(exit_velo = 100, launch_angle = 30,
+simulate_trajectory(exit_velo = 100, launch_angle = 30,
                    temp_f = 95, relative_humidity = 80)
 
 # High altitude (Denver)
-calc_traj_endpoint(exit_velo = 100, launch_angle = 30, elev_ft = 5190)
+simulate_trajectory(exit_velo = 100, launch_angle = 30, elev_ft = 5190)
 
 # Wind effects (10 mph wind blowing in from center field)
-calc_traj_endpoint(exit_velo = 100, launch_angle = 30,
+simulate_trajectory(exit_velo = 100, launch_angle = 30,
                    wind_velo = 10, wind_direction = 180)
 
 # Batch processing with a data frame
@@ -99,7 +99,7 @@ batted_balls <- dplyr::tribble(
 
 batted_balls \%>\%
   rowwise() \%>\%
-  mutate(trajectory = list(calc_traj_endpoint(exit_velo = launch_speed,
+  mutate(trajectory = list(simulate_trajectory(exit_velo = launch_speed,
                                              launch_angle = launch_angle,
                                              spray_angle = spray_angle,
                                              handedness = stand))) \%>\%

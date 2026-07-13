@@ -2,6 +2,6 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 simulate_trajectory_cpp <- function(exit, launch_angle, spray_angle, temp_f, elev_ft, handedness, RH, vwind, phiwind, mass, circ, full_traj) {
-    .Call('_baseballflightsim_simulate_trajectory_cpp', PACKAGE = 'baseballflightsim', exit, launch_angle, spray_angle, temp_f, elev_ft, handedness, RH, vwind, phiwind, mass, circ, full_traj)
+    .Call(`_baseballflightsim_simulate_trajectory_cpp`, exit, launch_angle, spray_angle, temp_f, elev_ft, handedness, RH, vwind, phiwind, mass, circ, full_traj)
 }
 

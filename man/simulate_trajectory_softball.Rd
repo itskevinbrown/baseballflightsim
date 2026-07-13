@@ -2,7 +2,7 @@
 % Please edit documentation in R/simulate_trajectory_softball.R
 \name{simulate_trajectory_softball}
 \alias{simulate_trajectory_softball}
-\title{Calculate baseball flight endpoint values}
+\title{Calculate softball flight trajectory}
 \usage{
 simulate_trajectory_softball(
   exit_velo,
@@ -47,8 +47,8 @@ A list containing endpoint metrics from \code{simulate_endpoint()}: distance, be
 x landing point, y landing point as well as a data frame with x, y, z, and distance at each 0.01 timestep.
 }
 \description{
-\code{simulate_trajectory} simulates full trajectory of a batted ball.
-Returns all endpoints from  \code{\link[=simulate_endpoint]{simulate_endpoint()}} as well
+\code{simulate_trajectory_softball} simulates the full trajectory of a batted softball.
+Returns all endpoints from \code{\link[=simulate_endpoint_softball]{simulate_endpoint_softball()}} as well
 as the full trajectory.
 }
 \details{
@@ -97,7 +97,7 @@ batted_balls <- dplyr::tribble(
 
 batted_balls \%>\%
   rowwise() \%>\%
-  mutate(trajectory = list(calc_traj_endpoint(exit_velo = launch_speed,
+  mutate(trajectory = list(simulate_trajectory_softball(exit_velo = launch_speed,
                                              launch_angle = launch_angle,
                                              spray_angle = spray_angle,
                                              handedness = stand))) \%>\%

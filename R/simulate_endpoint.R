@@ -1,5 +1,3 @@
-# Rcpp::sourceCpp("src/calc_traj_endpoint.cpp")
-
 #' Calculate baseball flight endpoint values
 #'
 #' @description
@@ -76,7 +74,7 @@
 #'
 #' batted_balls %>%
 #'   rowwise() %>%
-#'   mutate(trajectory = list(calc_traj_endpoint(exit_velo = launch_speed,
+#'   mutate(trajectory = list(simulate_endpoint(exit_velo = launch_speed,
 #'                                              launch_angle = launch_angle,
 #'                                              spray_angle = spray_angle,
 #'                                              handedness = stand))) %>%
