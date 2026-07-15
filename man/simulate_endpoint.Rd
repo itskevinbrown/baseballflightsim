@@ -64,8 +64,8 @@ A \code{\link[tibble:tibble]{tibble::tibble()}} with exactly \code{n} rows, in i
 \item{\code{bearing}}{Landing direction in degrees (\code{+left} convention).}
 \item{\code{hangtime}}{Time of flight in seconds.}
 \item{\code{max_height}}{Peak height in feet.}
-\item{\code{x}}{Landing lateral coordinate in feet.}
-\item{\code{y}}{Landing forward coordinate in feet.}
+\item{\code{x_land}}{Landing lateral coordinate in feet.}
+\item{\code{y_land}}{Landing forward coordinate in feet.}
 \item{\code{end_speed}}{Ball speed at landing in mph.}
 \item{\code{descent_angle}}{Angle below horizontal at landing in degrees.}
 }

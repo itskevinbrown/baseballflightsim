@@ -151,8 +151,8 @@ simulate_trajectory <- function(exit_velo, launch_angle,
     bearing       = .pull_dbl(ep_rows, "bearing"),
     hangtime      = .pull_dbl(ep_rows, "hangtime"),
     max_height    = .pull_dbl(ep_rows, "max_height"),
-    x             = .pull_dbl(ep_rows, "x"),
-    y             = .pull_dbl(ep_rows, "y"),
+    x_land        = .pull_dbl(ep_rows, "x"),
+    y_land        = .pull_dbl(ep_rows, "y"),
     end_speed     = .pull_dbl(ep_rows, "end_speed"),
     descent_angle = .pull_dbl(ep_rows, "descent_angle")
   )

@@ -35,8 +35,8 @@
 #'     \item{`bearing`}{Landing direction in degrees (`+left` convention).}
 #'     \item{`hangtime`}{Time of flight in seconds.}
 #'     \item{`max_height`}{Peak height in feet.}
-#'     \item{`x`}{Landing lateral coordinate in feet.}
-#'     \item{`y`}{Landing forward coordinate in feet.}
+#'     \item{`x_land`}{Landing lateral coordinate in feet.}
+#'     \item{`y_land`}{Landing forward coordinate in feet.}
 #'     \item{`end_speed`}{Ball speed at landing in mph.}
 #'     \item{`descent_angle`}{Angle below horizontal at landing in degrees.}
 #'   }
@@ -152,8 +152,8 @@ simulate_endpoint <- function(exit_velo, launch_angle,
     bearing       = .pull_dbl(results, "bearing"),
     hangtime      = .pull_dbl(results, "hangtime"),
     max_height    = .pull_dbl(results, "max_height"),
-    x             = .pull_dbl(results, "x"),
-    y             = .pull_dbl(results, "y"),
+    x_land        = .pull_dbl(results, "x"),
+    y_land        = .pull_dbl(results, "y"),
     end_speed     = .pull_dbl(results, "end_speed"),
     descent_angle = .pull_dbl(results, "descent_angle")
   )
