@@ -2,7 +2,7 @@
 % Please edit documentation in R/simulate_trajectory.R
 \name{simulate_trajectory}
 \alias{simulate_trajectory}
-\title{Calculate baseball flight trajectory}
+\title{Simulate batted ball flight — full trajectory}
 \usage{
 simulate_trajectory(
   exit_velo,
@@ -14,103 +14,101 @@ simulate_trajectory(
   relative_humidity = 50,
   wind_velo = 0,
   wind_direction = 0,
-  mass = 5.125,
-  circumference = 9.125
+  mass = NULL,
+  circumference = NULL,
+  ball = "baseball",
+  id = NULL
 )
 }
 \arguments{
-\item{exit_velo}{Exit velocity in mph. The speed of the ball immediately after leaving the bat.}
+\item{exit_velo}{Exit velocity in mph.}
 
-\item{launch_angle}{Launch angle in degrees above the field.}
+\item{launch_angle}{Launch angle in degrees above horizontal.}
 
-\item{spray_angle}{Spray angle/direction in degrees. Center field is 0, left field foul line is 45, right field foul line is -45.}
+\item{spray_angle}{Spray angle in degrees. 0 = center field, positive = left
+field, negative = right field.}
 
-\item{handedness}{Batter handedness: "L" for left-handed, "R" for right-handed.}
+\item{handedness}{Batter handedness: \code{"R"} or \code{"L"}.}
 
-\item{temp_f}{Temperature, in degrees Fahrenheit.}
+\item{temp_f}{Temperature in degrees Fahrenheit.}
 
-\item{elev_ft}{Feet above sea level.}
+\item{elev_ft}{Elevation above sea level in feet.}
 
-\item{relative_humidity}{Relative humidity as a percentage (0-100).}
+\item{relative_humidity}{Relative humidity as a percentage (0–100).}
 
-\item{wind_velo}{Wind velocity, in mph.}
+\item{wind_velo}{Wind speed in mph.}
 
-\item{wind_direction}{Wind direction in degrees using same convention as \code{spray_angle}.
-Value represents the direction the wind is blowing toward (0 = wind blowing out toward center field).}
+\item{wind_direction}{Wind direction in degrees (same convention as
+\code{spray_angle}). Represents the direction the wind is blowing \emph{toward}
+(0 = out to center field, 180 = in from center).}
 
-\item{mass}{Mass of the ball, in ounces.}
+\item{mass}{Ball mass in ounces. Overrides the \code{ball} preset.}
 
-\item{circumference}{Circumference of the ball, in inches.}
+\item{circumference}{Ball circumference in inches. Overrides the \code{ball} preset.}
+
+\item{ball}{Ball type: \code{"baseball"} (default) or \code{"softball"}. Sets mass and
+circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
+\code{"softball"}. Ignored for any argument explicitly supplied via \code{mass} or
+\code{circumference}. May be a length-\code{n} vector to vary ball type per row.}
+
+\item{id}{Row key. Default is \code{seq_along(exit_velo)} (1-indexed integers).
+Pass a character or integer vector of the same length as the inputs to use
+custom identifiers. The \code{id} column in the output matches the \code{id} column
+in \code{\link[=simulate_trajectory]{simulate_trajectory()}}\verb{$trajectory}, so the two frames join cleanly.}
 }
 \value{
-A list containing endpoint metrics from \code{simulate_endpoint()}: distance, bearing, hangtime, max_height,
-x landing point, y landing point as well as a data frame with x, y, z, and distance at each 0.01 timestep.
+A named list with two elements:
+\describe{
+\item{\code{endpoint}}{A \code{\link[tibble:tibble]{tibble::tibble()}} with \code{n} rows, identical in
+structure and values to \code{\link[=simulate_endpoint]{simulate_endpoint()}} for the same input:
+\code{id}, \code{distance} (ft), \code{bearing} (deg), \code{hangtime} (s),
+\code{max_height} (ft), \code{x} (ft), \code{y} (ft), \code{end_speed} (mph),
+\code{descent_angle} (deg).}
+\item{\code{trajectory}}{A long \code{\link[tibble:tibble]{tibble::tibble()}} with one row per
+\verb{(id, timestep)}, sorted by \code{id} then \code{t}. Columns:
+\code{id}, \code{t} (s), \code{x} (ft), \code{y} (ft), \code{z} (ft), \code{dist} (ft),
+\code{vx} (ft/s), \code{vy} (ft/s), \code{vz} (ft/s), \code{speed} (ft/s).
+The final row per \code{id} is interpolated to exactly \code{z = 0}, so
+\code{dist} on the last row equals \code{endpoint$distance} for the same \code{id}.
+\code{dist} is measured from the contact point, so it starts at 0.}
+}
+\code{simulate_trajectory()} always returns this two-element list; the return
+type never depends on argument values.
+NA-input \code{id}s appear in \code{endpoint} as all-\code{NA} rows and are absent from
+\code{trajectory} (a warning lists the affected \code{id}s).
 }
 \description{
-\code{simulate_trajectory} simulates full trajectory of a batted ball.
-Returns all endpoints from  \code{\link[=simulate_endpoint]{simulate_endpoint()}} as well
-as the full trajectory.
+\code{simulate_trajectory()} returns landing metrics and full flight paths for
+one or more batted balls. Inputs are vectorised: pass length-\code{n} vectors and
+receive an \code{n}-row endpoint tibble alongside a long trajectory tibble.
+Length-1 arguments are recycled to \code{n}; any other length mismatch is an error.
 }
 \details{
-This function implements the physics-based trajectory model developed by Alan Nathan,
-incorporating air resistance, Magnus effect from ball spin, and environmental factors
-including temperature, humidity, elevation, and wind conditions. The model uses
-Euler's method (0.01 second time steps) for numerical integration to calculate
-the ball's path until it reaches ground level.
-
-The simulation accounts for:
-\itemize{
-\item Air density variations due to temperature, humidity, and elevation
-\item Drag coefficient changes with ball speed and spin
-\item Magnus force from backspin and sidespin
-\item Wind effects on trajectory
-}
+Uses the same integrator as \code{\link[=simulate_endpoint]{simulate_endpoint()}}; the \code{endpoint} element is
+guaranteed to be identical to \code{\link[=simulate_endpoint]{simulate_endpoint()}} for the same inputs.
 }
 \examples{
-# Simple home run trajectory
-simulate_trajectory(exit_velo = 105, launch_angle = 28)
+res <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+res$endpoint
+head(res$trajectory)
 
-# Line drive to left field
-simulate_trajectory(exit_velo = 100, launch_angle = 15,
-                   spray_angle = 20, handedness = "R")
-
-# Effect of weather conditions (hot, humid day)
-simulate_trajectory(exit_velo = 100, launch_angle = 30,
-                   temp_f = 95, relative_humidity = 80)
-
-# High altitude (Denver)
-simulate_trajectory(exit_velo = 100, launch_angle = 30, elev_ft = 5190)
-
-# Wind effects (10 mph wind blowing in from center field)
-simulate_trajectory(exit_velo = 100, launch_angle = 30,
-                   wind_velo = 10, wind_direction = 180)
-
-# Batch processing with a data frame
+# Join endpoint and trajectory on id
 \dontrun{
-library(dplyr)
-
-batted_balls <- dplyr::tribble(
-  ~launch_speed, ~launch_angle, ~spray_angle, ~stand,
-            105,            28,            4,    "R",
-             95,            15,           25,    "L",
-             85,            45,          -10,    "R",
-            100,             8,            5,    "R"
-)
-
-batted_balls \%>\%
-  rowwise() \%>\%
-  mutate(trajectory = list(simulate_trajectory(exit_velo = launch_speed,
-                                             launch_angle = launch_angle,
-                                             spray_angle = spray_angle,
-                                             handedness = stand))) \%>\%
-  unnest_wider(trajectory)
+dplyr::left_join(res$trajectory, res$endpoint, by = "id")
 }
+
+# Plot the flight path
+with(res$trajectory, plot(y, z, type = "l",
+     xlab = "Distance (ft)", ylab = "Height (ft)"))
 
 }
 \references{
-Nathan, A.M. (2017). Analysis of Baseball Trajectories.
+Nathan, A.M. (2017). \emph{Analysis of Baseball Trajectories.}
 \url{https://baseball.physics.illinois.edu/TrajectoryAnalysis.pdf}
 
-Nathan, A.M. (2021). Trajectory Calculator 3D Version.
+Nathan, A.M. (2021). \emph{Trajectory Calculator 3D Version.}
 \url{https://baseball.physics.illinois.edu/trajectory-calculator-new3D.html}
+}
+\seealso{
+\code{\link[=simulate_endpoint]{simulate_endpoint()}}
 }
