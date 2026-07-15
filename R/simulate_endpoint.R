@@ -23,14 +23,15 @@
 #'   circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
 #'   `"softball"`. Ignored for any argument explicitly supplied via `mass` or
 #'   `circumference`. May be a length-`n` vector to vary ball type per row.
-#' @param id Row key. Default is `seq_along(exit_velo)` (1-indexed integers).
-#'   Pass a character or integer vector of the same length as the inputs to use
-#'   custom identifiers. The `id` column in the output matches the `id` column
-#'   in [simulate_trajectory()]`$trajectory`, so the two frames join cleanly.
+#' @param bbe_id Row key. Default (argument omitted): generated as the input row
+#'   position (1-indexed integers); the `bbe_id` column is included as the last
+#'   column. Pass a character or integer vector to supply custom identifiers.
+#'   Pass `bbe_id = NULL` to omit the column entirely (useful when splicing into
+#'   a data frame that already carries its own key).
 #'
-#' @returns A [tibble::tibble()] with exactly `n` rows, in input order:
+#' @returns A [tibble::tibble()] with exactly `n` rows, in input order. Columns
+#'   (in order):
 #'   \describe{
-#'     \item{`id`}{Row key (integer or caller-supplied).}
 #'     \item{`distance`}{Horizontal carry in feet at `z = 0` landing.}
 #'     \item{`bearing`}{Landing direction in degrees (`+left` convention).}
 #'     \item{`hangtime`}{Time of flight in seconds.}
@@ -39,10 +40,11 @@
 #'     \item{`y_land`}{Landing forward coordinate in feet.}
 #'     \item{`end_speed`}{Ball speed at landing in mph.}
 #'     \item{`descent_angle`}{Angle below horizontal at landing in degrees.}
+#'     \item{`bbe_id`}{Row key — **last column**, present unless `bbe_id = NULL`.}
 #'   }
-#'   Rows with any `NA` input yield an all-`NA` metrics row with `id` retained.
-#'   `result$distance` on a single-row result returns a length-1 numeric, so
-#'   existing scalar call sites continue to work.
+#'   Rows with any `NA` input yield an all-`NA` metrics row with `bbe_id`
+#'   retained. `result$distance` on a single-row result returns a length-1
+#'   numeric, so existing scalar call sites continue to work.
 #'
 #' @details
 #' Implements the physics-based trajectory model of Alan Nathan, incorporating
@@ -50,8 +52,8 @@
 #' Uses Euler integration at a fixed internal step of 0.01 s. The landing row
 #' is interpolated to the exact `z = 0` crossing.
 #'
-#' Uses the same integrator as [simulate_trajectory()]; both functions return
-#' identical metrics for the same input.
+#' Uses the same integrator as [simulate_trajectory()]. Call both and join on
+#' `bbe_id` to combine landing metrics with the full flight path.
 #'
 #' @seealso [simulate_trajectory()]
 #'
@@ -63,7 +65,7 @@
 #' \url{https://baseball.physics.illinois.edu/trajectory-calculator-new3D.html}
 #'
 #' @examples
-#' # Single ball
+#' # Single ball — bbe_id added automatically as last column
 #' simulate_endpoint(exit_velo = 105, launch_angle = 28)
 #'
 #' # Vectorised batch — no rowwise() needed
@@ -74,12 +76,12 @@
 #'   handedness   = "R"
 #' )
 #'
-#' # Splice directly into a data frame
+#' # Splice into a data frame — drop bbe_id since the frame has its own key
 #' \dontrun{
 #' library(dplyr)
 #' batted_balls |>
 #'   mutate(simulate_endpoint(exit_velo, launch_angle, spray_angle,
-#'                            handedness = stand))
+#'                            handedness = stand, bbe_id = NULL))
 #' }
 #'
 #' @export
@@ -90,7 +92,18 @@ simulate_endpoint <- function(exit_velo, launch_angle,
                                wind_velo = 0, wind_direction = 0,
                                mass = NULL, circumference = NULL,
                                ball = "baseball",
-                               id = NULL) {
+                               bbe_id) {
+  # missing → auto-generate + include; NULL → omit; vector → use + include
+  if (missing(bbe_id)) {
+    include_bbe_id <- TRUE
+    bbe_id         <- NULL   # resolved to seq_len(n) after n is known
+  } else if (is.null(bbe_id)) {
+    include_bbe_id <- FALSE
+    bbe_id         <- NULL
+  } else {
+    include_bbe_id <- TRUE
+  }
+
   ball <- .validate_ball(ball)
 
   args <- .recycle_inputs(list(
@@ -111,9 +124,11 @@ simulate_endpoint <- function(exit_velo, launch_angle,
   args$mass          <- bp$mass
   args$circumference <- bp$circumference
 
-  if (is.null(id)) id <- seq_len(n)
-  if (length(id) != n)
-    stop(sprintf("id must have length %d (same as the inputs)", n), call. = FALSE)
+  if (is.null(bbe_id)) {
+    bbe_id <- seq_len(n)
+  } else if (length(bbe_id) != n) {
+    stop(sprintf("bbe_id must have length %d (same as the inputs)", n), call. = FALSE)
+  }
 
   results <- vector("list", n)
   for (i in seq_len(n)) {
@@ -140,14 +155,13 @@ simulate_endpoint <- function(exit_velo, launch_angle,
         full_traj    = FALSE
       ),
       error = function(e) {
-        warning(sprintf("id %s: %s", id[i], conditionMessage(e)), call. = FALSE)
+        warning(sprintf("bbe_id %s: %s", bbe_id[i], conditionMessage(e)), call. = FALSE)
         .na_endpoint_row()
       }
     )
   }
 
-  tibble::tibble(
-    id            = id,
+  out <- tibble::tibble(
     distance      = .pull_dbl(results, "distance"),
     bearing       = .pull_dbl(results, "bearing"),
     hangtime      = .pull_dbl(results, "hangtime"),
@@ -157,4 +171,6 @@ simulate_endpoint <- function(exit_velo, launch_angle,
     end_speed     = .pull_dbl(results, "end_speed"),
     descent_angle = .pull_dbl(results, "descent_angle")
   )
+  if (include_bbe_id) out$bbe_id <- bbe_id
+  out
 }

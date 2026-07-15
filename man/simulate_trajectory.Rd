@@ -17,7 +17,7 @@ simulate_trajectory(
   mass = NULL,
   circumference = NULL,
   ball = "baseball",
-  id = NULL
+  bbe_id = NULL
 )
 }
 \arguments{
@@ -51,55 +51,65 @@ circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
 \code{"softball"}. Ignored for any argument explicitly supplied via \code{mass} or
 \code{circumference}. May be a length-\code{n} vector to vary ball type per row.}
 
-\item{id}{Row key. Default is \code{seq_along(exit_velo)} (1-indexed integers).
-Pass a character or integer vector of the same length as the inputs to use
-custom identifiers. The \code{id} column in the output matches the \code{id} column
-in \code{\link[=simulate_trajectory]{simulate_trajectory()}}\verb{$trajectory}, so the two frames join cleanly.}
+\item{bbe_id}{Row key. Default (argument omitted or \code{NULL}): generated as the
+input row position (1-indexed integers). Pass a character or integer vector
+to supply custom identifiers. \code{bbe_id = NULL} is not honored here — the
+column is always present as the leading grouping key (it is the only thing
+separating one ball's rows from another's in the stacked long frame).}
 }
 \value{
-A named list with two elements:
+A long \code{\link[tibble:tibble]{tibble::tibble()}} with one row per \verb{(bbe_id, timestep)},
+sorted by \code{bbe_id} then \code{t}. Columns (in order):
 \describe{
-\item{\code{endpoint}}{A \code{\link[tibble:tibble]{tibble::tibble()}} with \code{n} rows, identical in
-structure and values to \code{\link[=simulate_endpoint]{simulate_endpoint()}} for the same input:
-\code{id}, \code{distance} (ft), \code{bearing} (deg), \code{hangtime} (s),
-\code{max_height} (ft), \code{x} (ft), \code{y} (ft), \code{end_speed} (mph),
-\code{descent_angle} (deg).}
-\item{\code{trajectory}}{A long \code{\link[tibble:tibble]{tibble::tibble()}} with one row per
-\verb{(id, timestep)}, sorted by \code{id} then \code{t}. Columns:
-\code{id}, \code{t} (s), \code{x} (ft), \code{y} (ft), \code{z} (ft), \code{dist} (ft),
-\code{vx} (ft/s), \code{vy} (ft/s), \code{vz} (ft/s), \code{speed} (ft/s).
-The final row per \code{id} is interpolated to exactly \code{z = 0}, so
-\code{dist} on the last row equals \code{endpoint$distance} for the same \code{id}.
-\code{dist} is measured from the contact point, so it starts at 0.}
+\item{\code{bbe_id}}{\strong{Leading} grouping key — always present.}
+\item{\code{t}}{Time in seconds (0, 0.01, 0.02, …).}
+\item{\code{x}}{Lateral position in feet.}
+\item{\code{y}}{Forward position in feet (starts at contact offset ~2 ft).}
+\item{\code{z}}{Height in feet (starts at ~3 ft, ends at exactly 0).}
+\item{\code{dist}}{Horizontal carry from home in feet (\verb{sqrt(x²+y²)}).}
+\item{\code{vx}}{Lateral velocity in ft/s.}
+\item{\code{vy}}{Forward velocity in ft/s.}
+\item{\code{vz}}{Vertical velocity in ft/s.}
+\item{\code{speed}}{\verb{sqrt(vx²+vy²+vz²)} in ft/s.}
 }
-\code{simulate_trajectory()} always returns this two-element list; the return
-type never depends on argument values.
-NA-input \code{id}s appear in \code{endpoint} as all-\code{NA} rows and are absent from
-\code{trajectory} (a warning lists the affected \code{id}s).
+The final row per \code{bbe_id} is interpolated to exactly \code{z = 0}, so \code{dist}
+on the last row equals \code{simulate_endpoint()}'s \code{distance} for the same
+input. NA-input \code{bbe_id}s produce no rows and emit a warning.
 }
 \description{
-\code{simulate_trajectory()} returns landing metrics and full flight paths for
-one or more batted balls. Inputs are vectorised: pass length-\code{n} vectors and
-receive an \code{n}-row endpoint tibble alongside a long trajectory tibble.
+\code{simulate_trajectory()} returns the flight path for one or more batted balls
+as a single long tibble — one row per \verb{(bbe_id, timestep)}. Inputs are
+vectorised: pass length-\code{n} vectors and receive a long-format tibble.
 Length-1 arguments are recycled to \code{n}; any other length mismatch is an error.
+
+To get landing metrics alongside the path, call \code{\link[=simulate_endpoint]{simulate_endpoint()}} with
+the same inputs and join on \code{bbe_id}:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{ends <- simulate_endpoint(ev, la, spray)
+traj <- simulate_trajectory(ev, la, spray)
+dplyr::left_join(traj, ends, by = "bbe_id")
+}\if{html}{\out{</div>}}
 }
 \details{
-Uses the same integrator as \code{\link[=simulate_endpoint]{simulate_endpoint()}}; the \code{endpoint} element is
-guaranteed to be identical to \code{\link[=simulate_endpoint]{simulate_endpoint()}} for the same inputs.
+Uses the same integrator as \code{\link[=simulate_endpoint]{simulate_endpoint()}}; the last-row \code{dist} in the
+trajectory is guaranteed to match \code{simulate_endpoint()}'s \code{distance} for the
+same input.
 }
 \examples{
-res <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
-res$endpoint
-head(res$trajectory)
-
-# Join endpoint and trajectory on id
-\dontrun{
-dplyr::left_join(res$trajectory, res$endpoint, by = "id")
-}
+# Single ball — returns a plain tibble
+traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+head(traj)
 
 # Plot the flight path
-with(res$trajectory, plot(y, z, type = "l",
+with(traj, plot(y, z, type = "l",
      xlab = "Distance (ft)", ylab = "Height (ft)"))
+
+# Landing metrics + path
+\dontrun{
+ends <- simulate_endpoint(exit_velo = 105, launch_angle = 28)
+traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+dplyr::left_join(traj, ends, by = "bbe_id")
+}
 
 }
 \references{

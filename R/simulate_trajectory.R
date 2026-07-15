@@ -1,36 +1,49 @@
 #' Simulate batted ball flight — full trajectory
 #'
 #' @description
-#' `simulate_trajectory()` returns landing metrics and full flight paths for
-#' one or more batted balls. Inputs are vectorised: pass length-`n` vectors and
-#' receive an `n`-row endpoint tibble alongside a long trajectory tibble.
+#' `simulate_trajectory()` returns the flight path for one or more batted balls
+#' as a single long tibble — one row per `(bbe_id, timestep)`. Inputs are
+#' vectorised: pass length-`n` vectors and receive a long-format tibble.
 #' Length-1 arguments are recycled to `n`; any other length mismatch is an error.
 #'
-#' @inheritParams simulate_endpoint
+#' To get landing metrics alongside the path, call [simulate_endpoint()] with
+#' the same inputs and join on `bbe_id`:
 #'
-#' @returns A named list with two elements:
+#' ```r
+#' ends <- simulate_endpoint(ev, la, spray)
+#' traj <- simulate_trajectory(ev, la, spray)
+#' dplyr::left_join(traj, ends, by = "bbe_id")
+#' ```
+#'
+#' @inheritParams simulate_endpoint
+#' @param bbe_id Row key. Default (argument omitted or `NULL`): generated as the
+#'   input row position (1-indexed integers). Pass a character or integer vector
+#'   to supply custom identifiers. `bbe_id = NULL` is not honored here — the
+#'   column is always present as the leading grouping key (it is the only thing
+#'   separating one ball's rows from another's in the stacked long frame).
+#'
+#' @returns A long [tibble::tibble()] with one row per `(bbe_id, timestep)`,
+#'   sorted by `bbe_id` then `t`. Columns (in order):
 #'   \describe{
-#'     \item{`endpoint`}{A [tibble::tibble()] with `n` rows, identical in
-#'       structure and values to [simulate_endpoint()] for the same input:
-#'       `id`, `distance` (ft), `bearing` (deg), `hangtime` (s),
-#'       `max_height` (ft), `x` (ft), `y` (ft), `end_speed` (mph),
-#'       `descent_angle` (deg).}
-#'     \item{`trajectory`}{A long [tibble::tibble()] with one row per
-#'       `(id, timestep)`, sorted by `id` then `t`. Columns:
-#'       `id`, `t` (s), `x` (ft), `y` (ft), `z` (ft), `dist` (ft),
-#'       `vx` (ft/s), `vy` (ft/s), `vz` (ft/s), `speed` (ft/s).
-#'       The final row per `id` is interpolated to exactly `z = 0`, so
-#'       `dist` on the last row equals `endpoint$distance` for the same `id`.
-#'       `dist` is measured from the contact point, so it starts at 0.}
+#'     \item{`bbe_id`}{**Leading** grouping key — always present.}
+#'     \item{`t`}{Time in seconds (0, 0.01, 0.02, …).}
+#'     \item{`x`}{Lateral position in feet.}
+#'     \item{`y`}{Forward position in feet (starts at contact offset ~2 ft).}
+#'     \item{`z`}{Height in feet (starts at ~3 ft, ends at exactly 0).}
+#'     \item{`dist`}{Horizontal carry from home in feet (`sqrt(x²+y²)`).}
+#'     \item{`vx`}{Lateral velocity in ft/s.}
+#'     \item{`vy`}{Forward velocity in ft/s.}
+#'     \item{`vz`}{Vertical velocity in ft/s.}
+#'     \item{`speed`}{`sqrt(vx²+vy²+vz²)` in ft/s.}
 #'   }
-#'   `simulate_trajectory()` always returns this two-element list; the return
-#'   type never depends on argument values.
-#'   NA-input `id`s appear in `endpoint` as all-`NA` rows and are absent from
-#'   `trajectory` (a warning lists the affected `id`s).
+#'   The final row per `bbe_id` is interpolated to exactly `z = 0`, so `dist`
+#'   on the last row equals `simulate_endpoint()`'s `distance` for the same
+#'   input. NA-input `bbe_id`s produce no rows and emit a warning.
 #'
 #' @details
-#' Uses the same integrator as [simulate_endpoint()]; the `endpoint` element is
-#' guaranteed to be identical to [simulate_endpoint()] for the same inputs.
+#' Uses the same integrator as [simulate_endpoint()]; the last-row `dist` in the
+#' trajectory is guaranteed to match `simulate_endpoint()`'s `distance` for the
+#' same input.
 #'
 #' @seealso [simulate_endpoint()]
 #'
@@ -42,18 +55,20 @@
 #' \url{https://baseball.physics.illinois.edu/trajectory-calculator-new3D.html}
 #'
 #' @examples
-#' res <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
-#' res$endpoint
-#' head(res$trajectory)
-#'
-#' # Join endpoint and trajectory on id
-#' \dontrun{
-#' dplyr::left_join(res$trajectory, res$endpoint, by = "id")
-#' }
+#' # Single ball — returns a plain tibble
+#' traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+#' head(traj)
 #'
 #' # Plot the flight path
-#' with(res$trajectory, plot(y, z, type = "l",
+#' with(traj, plot(y, z, type = "l",
 #'      xlab = "Distance (ft)", ylab = "Height (ft)"))
+#'
+#' # Landing metrics + path
+#' \dontrun{
+#' ends <- simulate_endpoint(exit_velo = 105, launch_angle = 28)
+#' traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+#' dplyr::left_join(traj, ends, by = "bbe_id")
+#' }
 #'
 #' @export
 simulate_trajectory <- function(exit_velo, launch_angle,
@@ -63,7 +78,7 @@ simulate_trajectory <- function(exit_velo, launch_angle,
                                  wind_velo = 0, wind_direction = 0,
                                  mass = NULL, circumference = NULL,
                                  ball = "baseball",
-                                 id = NULL) {
+                                 bbe_id = NULL) {
   ball <- .validate_ball(ball)
 
   args <- .recycle_inputs(list(
@@ -84,11 +99,13 @@ simulate_trajectory <- function(exit_velo, launch_angle,
   args$mass          <- bp$mass
   args$circumference <- bp$circumference
 
-  if (is.null(id)) id <- seq_len(n)
-  if (length(id) != n)
-    stop(sprintf("id must have length %d (same as the inputs)", n), call. = FALSE)
+  # bbe_id = NULL (default or explicit) → auto-generate; always present
+  if (is.null(bbe_id)) {
+    bbe_id <- seq_len(n)
+  } else if (length(bbe_id) != n) {
+    stop(sprintf("bbe_id must have length %d (same as the inputs)", n), call. = FALSE)
+  }
 
-  ep_rows   <- vector("list", n)
   traj_list <- vector("list", n)
   na_ids    <- character(0L)
 
@@ -97,9 +114,8 @@ simulate_trajectory <- function(exit_velo, launch_angle,
     if (anyNA(unlist(row[c("exit_velo","launch_angle","spray_angle","handedness",
                            "temp_f","elev_ft","relative_humidity",
                            "wind_velo","wind_direction","mass","circumference")]))) {
-      ep_rows[[i]]   <- .na_endpoint_row()
       traj_list[[i]] <- NULL
-      na_ids <- c(na_ids, as.character(id[i]))
+      na_ids <- c(na_ids, as.character(bbe_id[i]))
       next
     }
     res <- tryCatch(
@@ -118,60 +134,39 @@ simulate_trajectory <- function(exit_velo, launch_angle,
         full_traj    = TRUE
       ),
       error = function(e) {
-        warning(sprintf("id %s: %s", id[i], conditionMessage(e)), call. = FALSE)
+        warning(sprintf("bbe_id %s: %s", bbe_id[i], conditionMessage(e)), call. = FALSE)
         NULL
       }
     )
     if (is.null(res)) {
-      ep_rows[[i]]   <- .na_endpoint_row()
       traj_list[[i]] <- NULL
-      na_ids <- c(na_ids, as.character(id[i]))
+      na_ids <- c(na_ids, as.character(bbe_id[i]))
       next
     }
 
-    ep_rows[[i]] <- res[c("distance","bearing","hangtime","max_height",
-                           "x","y","end_speed","descent_angle")]
-
-    df       <- as.data.frame(res$trajectory)
-    df$id    <- id[i]
+    df        <- as.data.frame(res$trajectory)
+    df$bbe_id <- bbe_id[i]
     traj_list[[i]] <- df
   }
 
   if (length(na_ids) > 0L) {
     warning(sprintf(
-      "NA or invalid inputs: id(s) %s omitted from $trajectory",
+      "NA or invalid inputs: bbe_id(s) %s omitted from trajectory",
       paste(na_ids, collapse = ", ")
     ), call. = FALSE)
   }
 
-  # ── Endpoint tibble ──────────────────────────────────────────────────────────
-  endpoint <- tibble::tibble(
-    id            = id,
-    distance      = .pull_dbl(ep_rows, "distance"),
-    bearing       = .pull_dbl(ep_rows, "bearing"),
-    hangtime      = .pull_dbl(ep_rows, "hangtime"),
-    max_height    = .pull_dbl(ep_rows, "max_height"),
-    x_land        = .pull_dbl(ep_rows, "x"),
-    y_land        = .pull_dbl(ep_rows, "y"),
-    end_speed     = .pull_dbl(ep_rows, "end_speed"),
-    descent_angle = .pull_dbl(ep_rows, "descent_angle")
-  )
-
-  # ── Trajectory tibble ────────────────────────────────────────────────────────
   valid <- Filter(Negate(is.null), traj_list)
   if (length(valid) == 0L) {
-    trajectory <- tibble::tibble(
-      id = id[integer(0L)], t = numeric(0L), x = numeric(0L), y = numeric(0L),
+    return(tibble::tibble(
+      bbe_id = bbe_id[integer(0L)],
+      t = numeric(0L), x = numeric(0L), y = numeric(0L),
       z = numeric(0L), dist = numeric(0L),
       vx = numeric(0L), vy = numeric(0L), vz = numeric(0L), speed = numeric(0L)
-    )
-  } else {
-    raw <- do.call(rbind, valid)
-    ord <- order(raw$id, raw$t)
-    trajectory <- tibble::as_tibble(
-      raw[ord, c("id","t","x","y","z","dist","vx","vy","vz","speed")]
-    )
+    ))
   }
 
-  list(endpoint = endpoint, trajectory = trajectory)
+  raw <- do.call(rbind, valid)
+  ord <- order(raw$bbe_id, raw$t)
+  tibble::as_tibble(raw[ord, c("bbe_id","t","x","y","z","dist","vx","vy","vz","speed")])
 }

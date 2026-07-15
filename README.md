@@ -15,23 +15,35 @@ Two functions, one shared integrator:
 | Function | Returns |
 |---|---|
 | `simulate_endpoint()` | Tibble — one row of landing metrics per input |
-| `simulate_trajectory()` | `list(endpoint, trajectory)` — metrics + full flight path |
+| `simulate_trajectory()` | Long tibble — one row per `(bbe_id, timestep)` |
 
-Both accept **vectorised inputs**: pass length-`n` vectors, get an `n`-row tibble back. Length-1 arguments are recycled; mismatched lengths are an error. `n = 1` still returns a tibble, never a bare scalar.
+Both accept **vectorised inputs**: pass length-`n` vectors, get an `n`-row (or
+long) tibble back. Length-1 arguments are recycled; mismatched lengths are an
+error. `n = 1` still returns a tibble, never a bare scalar.
 
-Ball type is a **parameter**, not a separate function: `ball = "softball"` applies fast-pitch softball presets (6.625 oz, 12.0625 in circumference).
+Ball type is a **parameter**, not a separate function: `ball = "softball"` applies
+fast-pitch softball presets (6.625 oz, 12.0625 in circumference).
+
+`simulate_trajectory()` returns the path only. Call both functions and join on
+`bbe_id` to combine metrics with the path:
+
+```r
+ends <- simulate_endpoint(ev, la, spray)     # 1 row per ball
+traj <- simulate_trajectory(ev, la, spray)   # long path
+dplyr::left_join(traj, ends, by = "bbe_id")
+```
 
 ## Quick start
 
 ```r
 library(baseballflightsim)
 
-# Single ball — returns a 1-row tibble
+# Single ball — returns a 1-row tibble; bbe_id appended as last column
 simulate_endpoint(exit_velo = 105, launch_angle = 28)
 #> # A tibble: 1 × 9
-#>      id distance bearing hangtime max_height     x     y end_speed descent_angle
-#>   <int>    <dbl>   <dbl>    <dbl>      <dbl> <dbl> <dbl>     <dbl>         <dbl>
-#> 1     1     421.   0.823     5.08       97.4  6.07  423.      82.1          38.4
+#>   distance bearing hangtime max_height x_land y_land end_speed descent_angle bbe_id
+#>      <dbl>   <dbl>    <dbl>      <dbl>  <dbl>  <dbl>     <dbl>         <dbl>  <int>
+#> 1     421.   0.823     5.08       97.4   6.07   423.      82.1          38.4      1
 ```
 
 ## API reference
@@ -53,8 +65,13 @@ All parameters shared between `simulate_endpoint()` and `simulate_trajectory()`.
 | `wind_direction` | numeric | `0` | Wind direction in degrees, same convention as `spray_angle`. Represents the direction the wind is blowing *toward* (0 = out to center, 180 = in from center) |
 | `mass` | numeric | `5.125` (baseball) | Ball mass in ounces. Overrides `ball` preset |
 | `circumference` | numeric | `9.125` (baseball) | Ball circumference in inches. Overrides `ball` preset |
-| `ball` | character | `"baseball"` | `"baseball"` or `"softball"`. Sets mass/circumference presets |
-| `id` | any | `seq_along(exit_velo)` | Row key — carries through to all output frames |
+| `ball` | character | `"baseball"` | `"baseball"` or `"softball"`. Sets mass/circumference presets. Accepts a length-`n` vector for per-row ball type |
+| `bbe_id` | any | generated row position | Row key — see notes below |
+
+**`bbe_id` notes:**
+- `simulate_endpoint()`: on by default (generated 1-indexed integers, appended as the **last** column). Pass your own vector to use custom identifiers. Pass `bbe_id = NULL` to omit the column entirely (useful when splicing into a frame that already has a key).
+- `simulate_trajectory()`: always present as the **first** column. `bbe_id = NULL` is not honored — the key is mandatory in the long frame to identify each ball's rows. Pass your own vector to use custom identifiers.
+- The key is named `bbe_id` in both argument and output column, so `left_join(traj, ends, by = "bbe_id")` works without renaming.
 
 ### `simulate_endpoint()` return value
 
@@ -62,7 +79,6 @@ A tibble with exactly `n` rows:
 
 | Column | Unit | Description |
 |---|---|---|
-| `id` | — | Row key |
 | `distance` | ft | Horizontal carry at `z = 0` landing |
 | `bearing` | deg | Landing direction (`+left` convention) |
 | `hangtime` | s | Time of flight |
@@ -71,20 +87,17 @@ A tibble with exactly `n` rows:
 | `y_land` | ft | Landing forward coordinate |
 | `end_speed` | mph | Ball speed at landing |
 | `descent_angle` | deg | Angle below horizontal at landing |
+| `bbe_id` | — | Row key — **last column**; omitted when `bbe_id = NULL` |
 
 `result$distance` on a 1-row result returns a length-1 numeric — existing scalar call sites keep working.
 
 ### `simulate_trajectory()` return value
 
-A named list — always `list(endpoint, trajectory)`:
-
-**`$endpoint`** — identical in structure and values to `simulate_endpoint()` for the same input.
-
-**`$trajectory`** — long tibble, one row per `(id, timestep)`, sorted by `id` then `t`:
+A long tibble, one row per `(bbe_id, timestep)`, sorted by `bbe_id` then `t`:
 
 | Column | Unit | Description |
 |---|---|---|
-| `id` | — | Matches `endpoint$id` |
+| `bbe_id` | — | Row key — **first column**; always present |
 | `t` | s | Time (fixed 0.01 s step) |
 | `x` | ft | Lateral position |
 | `y` | ft | Forward position |
@@ -95,7 +108,7 @@ A named list — always `list(endpoint, trajectory)`:
 | `vz` | ft/s | Vertical velocity |
 | `speed` | ft/s | `sqrt(vx² + vy² + vz²)` |
 
-The final row per `id` is interpolated to the exact `z = 0` crossing, so `dist` on the last row equals `endpoint$distance` to floating-point precision.
+The final row per `bbe_id` is interpolated to the exact `z = 0` crossing, so `dist` on the last row equals `simulate_endpoint()`'s `distance` to floating-point precision.
 
 ## Examples
 
@@ -123,30 +136,37 @@ batted_balls <- tibble::tribble(
          100,             8,            5,    "R"
 )
 
-# No rowwise() or unnest_wider() needed
+# bbe_id = NULL keeps the spliced columns clean
 batted_balls |>
   mutate(simulate_endpoint(exit_velo, launch_angle, spray_angle,
-                           handedness = stand))
+                           handedness = stand, bbe_id = NULL))
 ```
 
 ### Full trajectory
 
 ```r
-res <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
 
-head(res$trajectory)
+head(traj)
 #> # A tibble: 6 × 10
-#>      id     t     x     y     z  dist    vx    vy     vz speed
-#>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>  <dbl> <dbl>
-#> 1     1  0     0     2     3      0    1.08  154.   40.1   161.
+#>   bbe_id     t     x     y     z  dist    vx    vy     vz speed
+#>    <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>  <dbl> <dbl>
+#> 1      1  0     0     2     3      0    1.08  154.   40.1   161.
 #> ...
 
 # Plot the flight path
-plot(res$trajectory$y, res$trajectory$z, type = "l",
+plot(traj$y, traj$z, type = "l",
      xlab = "Distance (ft)", ylab = "Height (ft)")
+```
 
-# Join endpoint metrics onto trajectory rows
-dplyr::left_join(res$trajectory, res$endpoint, by = "id")
+### Landing metrics + full path
+
+```r
+ends <- simulate_endpoint(exit_velo = 105, launch_angle = 28)
+traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
+
+# Join on bbe_id to annotate every timestep with endpoint metrics
+dplyr::left_join(traj, ends, by = "bbe_id")
 ```
 
 ### Environmental effects

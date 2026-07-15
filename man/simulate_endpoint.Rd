@@ -17,7 +17,7 @@ simulate_endpoint(
   mass = NULL,
   circumference = NULL,
   ball = "baseball",
-  id = NULL
+  bbe_id
 )
 }
 \arguments{
@@ -51,15 +51,16 @@ circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
 \code{"softball"}. Ignored for any argument explicitly supplied via \code{mass} or
 \code{circumference}. May be a length-\code{n} vector to vary ball type per row.}
 
-\item{id}{Row key. Default is \code{seq_along(exit_velo)} (1-indexed integers).
-Pass a character or integer vector of the same length as the inputs to use
-custom identifiers. The \code{id} column in the output matches the \code{id} column
-in \code{\link[=simulate_trajectory]{simulate_trajectory()}}\verb{$trajectory}, so the two frames join cleanly.}
+\item{bbe_id}{Row key. Default (argument omitted): generated as the input row
+position (1-indexed integers); the \code{bbe_id} column is included as the last
+column. Pass a character or integer vector to supply custom identifiers.
+Pass \code{bbe_id = NULL} to omit the column entirely (useful when splicing into
+a data frame that already carries its own key).}
 }
 \value{
-A \code{\link[tibble:tibble]{tibble::tibble()}} with exactly \code{n} rows, in input order:
+A \code{\link[tibble:tibble]{tibble::tibble()}} with exactly \code{n} rows, in input order. Columns
+(in order):
 \describe{
-\item{\code{id}}{Row key (integer or caller-supplied).}
 \item{\code{distance}}{Horizontal carry in feet at \code{z = 0} landing.}
 \item{\code{bearing}}{Landing direction in degrees (\code{+left} convention).}
 \item{\code{hangtime}}{Time of flight in seconds.}
@@ -68,10 +69,11 @@ A \code{\link[tibble:tibble]{tibble::tibble()}} with exactly \code{n} rows, in i
 \item{\code{y_land}}{Landing forward coordinate in feet.}
 \item{\code{end_speed}}{Ball speed at landing in mph.}
 \item{\code{descent_angle}}{Angle below horizontal at landing in degrees.}
+\item{\code{bbe_id}}{Row key — \strong{last column}, present unless \code{bbe_id = NULL}.}
 }
-Rows with any \code{NA} input yield an all-\code{NA} metrics row with \code{id} retained.
-\code{result$distance} on a single-row result returns a length-1 numeric, so
-existing scalar call sites continue to work.
+Rows with any \code{NA} input yield an all-\code{NA} metrics row with \code{bbe_id}
+retained. \code{result$distance} on a single-row result returns a length-1
+numeric, so existing scalar call sites continue to work.
 }
 \description{
 \code{simulate_endpoint()} computes landing metrics for one or more batted balls.
@@ -84,11 +86,11 @@ air resistance, Magnus effect from ball spin, and environmental factors.
 Uses Euler integration at a fixed internal step of 0.01 s. The landing row
 is interpolated to the exact \code{z = 0} crossing.
 
-Uses the same integrator as \code{\link[=simulate_trajectory]{simulate_trajectory()}}; both functions return
-identical metrics for the same input.
+Uses the same integrator as \code{\link[=simulate_trajectory]{simulate_trajectory()}}. Call both and join on
+\code{bbe_id} to combine landing metrics with the full flight path.
 }
 \examples{
-# Single ball
+# Single ball — bbe_id added automatically as last column
 simulate_endpoint(exit_velo = 105, launch_angle = 28)
 
 # Vectorised batch — no rowwise() needed
@@ -99,12 +101,12 @@ simulate_endpoint(
   handedness   = "R"
 )
 
-# Splice directly into a data frame
+# Splice into a data frame — drop bbe_id since the frame has its own key
 \dontrun{
 library(dplyr)
 batted_balls |>
   mutate(simulate_endpoint(exit_velo, launch_angle, spray_angle,
-                           handedness = stand))
+                           handedness = stand, bbe_id = NULL))
 }
 
 }

@@ -19,8 +19,11 @@ knitr::opts_chunk$set(
 
 This vignette walks through the two main functions in **baseballflightsim**:
 
-- `simulate_endpoint()` — fast, vectorised, returns one row per batted ball.
-- `simulate_trajectory()` — full flight path plus endpoint metrics.
+- `simulate_endpoint()` — vectorised, returns one row of landing metrics per
+  batted ball.
+- `simulate_trajectory()` — returns the full flight path as a long tibble (one
+  row per timestep). Call both and join on `bbe_id` to combine metrics with the
+  path.
 
 ```{r library}
 library(baseballflightsim)
@@ -34,7 +37,9 @@ library(dplyr)
 
 `simulate_endpoint()` is designed to splice directly into a `mutate()` call.
 No `rowwise()` or `unnest_wider()` needed — it accepts a vector of inputs and
-returns a tibble with one row per batted ball.
+returns a tibble with one row per batted ball. Pass `bbe_id = NULL` when
+splicing so the key column stays out of the way (the frame already has its own
+row identity).
 
 ```{r endpoint-data}
 batted_balls <- tibble::tribble(
@@ -52,7 +57,7 @@ batted_balls <- tibble::tribble(
 results <- batted_balls |>
   mutate(
     simulate_endpoint(exit_velo, launch_angle, spray_angle,
-                      handedness = stand)
+                      handedness = stand, bbe_id = NULL)
   )
 
 results |>
@@ -100,7 +105,8 @@ conditions |>
       temp_f             = temp_f,
       relative_humidity  = relative_humidity,
       wind_velo          = wind_velo,
-      wind_direction     = wind_direction
+      wind_direction     = wind_direction,
+      bbe_id             = NULL
     )
   ) |>
   select(label, distance, hangtime, max_height)
@@ -110,36 +116,37 @@ conditions |>
 
 ## 3. `simulate_trajectory()` — single ball
 
-`simulate_trajectory()` returns `list(endpoint, trajectory)`. The `trajectory`
-element is a long tibble with one row per 0.01-second step, ending at exactly
-`z = 0`.
+`simulate_trajectory()` returns a plain long tibble — one row per 0.01-second
+timestep, ending at exactly `z = 0`. Call `simulate_endpoint()` separately for
+landing metrics, then join on `bbe_id`.
 
 ```{r single-traj}
-hr <- simulate_trajectory(exit_velo = 105, launch_angle = 28, spray_angle = 5)
+hr     <- simulate_trajectory(exit_velo = 105, launch_angle = 28, spray_angle = 5)
+hr_end <- simulate_endpoint(exit_velo = 105, launch_angle = 28, spray_angle = 5)
 
 # Landing metrics
-hr$endpoint
+hr_end
 
 # First few rows of the flight path
-head(hr$trajectory)
+head(hr)
 ```
 
 ### Side profile: height over distance
 
 ```{r single-traj-profile}
-ggplot(hr$trajectory, aes(x = dist, y = z)) +
+ggplot(hr, aes(x = dist, y = z)) +
   geom_line(colour = "#E3611C", linewidth = 1) +
   geom_point(
-    data  = hr$endpoint,
+    data  = hr_end,
     aes(x = distance, y = 0),
     shape = 4, size = 3, colour = "#E3611C", stroke = 1.5
   ) +
   labs(
-    title    = paste0("Home run trajectory — ", round(hr$endpoint$distance), " ft"),
+    title    = paste0("Home run trajectory — ", round(hr_end$distance), " ft"),
     subtitle = paste0(
-      "Hang time: ", round(hr$endpoint$hangtime, 1), " s  |  ",
-      "Max height: ", round(hr$endpoint$max_height), " ft  |  ",
-      "Exit speed: 105 mph  →  Landing: ", round(hr$endpoint$end_speed, 1), " mph"
+      "Hang time: ", round(hr_end$hangtime, 1), " s  |  ",
+      "Max height: ", round(hr_end$max_height), " ft  |  ",
+      "Exit speed: 105 mph  →  Landing: ", round(hr_end$end_speed, 1), " mph"
     ),
     x = "Carry distance (ft)",
     y = "Height (ft)"
@@ -150,7 +157,7 @@ ggplot(hr$trajectory, aes(x = dist, y = z)) +
 ### Velocity components over time
 
 ```{r single-traj-velocity}
-hr$trajectory |>
+hr |>
   tidyr::pivot_longer(c(vx, vy, vz, speed),
                       names_to = "component", values_to = "ft_per_s") |>
   mutate(component = factor(component,
@@ -172,34 +179,42 @@ hr$trajectory |>
 
 ## 4. `simulate_trajectory()` — multiple balls
 
-Pass vectors to `simulate_trajectory()` just like `simulate_endpoint()`. The
-`trajectory` tibble is long-format with an `id` key, ready for `ggplot2`.
+Pass vectors to get a stacked long tibble keyed by `bbe_id`. Call
+`simulate_endpoint()` with the same inputs to get a matching endpoint frame,
+then join the two on `bbe_id`.
 
 ```{r multi-traj}
 batted <- tibble::tibble(
-  id           = c("Pull HR (105/28°)", "Line drive (100/14°)",
+  bbe_id       = c("Pull HR (105/28°)", "Line drive (100/14°)",
                    "Fly ball (88/40°)", "Pop-up (75/62°)"),
   exit_velo    = c(105, 100,  88,  75),
   launch_angle = c( 28,  14,  40,  62),
   spray_angle  = c(  5,  15,   0,  -5)
 )
 
-res <- simulate_trajectory(
+traj    <- simulate_trajectory(
   exit_velo    = batted$exit_velo,
   launch_angle = batted$launch_angle,
   spray_angle  = batted$spray_angle,
-  id           = batted$id
+  bbe_id       = batted$bbe_id
+)
+
+ends <- simulate_endpoint(
+  exit_velo    = batted$exit_velo,
+  launch_angle = batted$launch_angle,
+  spray_angle  = batted$spray_angle,
+  bbe_id       = batted$bbe_id
 )
 ```
 
 ### Side profiles, all four balls
 
 ```{r multi-traj-profile}
-ggplot(res$trajectory, aes(x = dist, y = z, colour = id)) +
+ggplot(traj, aes(x = dist, y = z, colour = bbe_id)) +
   geom_line(linewidth = 0.9) +
   geom_point(
-    data  = res$endpoint,
-    aes(x = distance, y = 0, colour = id),
+    data  = ends,
+    aes(x = distance, y = 0, colour = bbe_id),
     shape = 4, size = 3, stroke = 1.5, show.legend = FALSE
   ) +
   scale_colour_brewer(palette = "Set2", name = NULL) +
@@ -216,15 +231,13 @@ ggplot(res$trajectory, aes(x = dist, y = z, colour = id)) +
 ### Top-down spray chart
 
 ```{r spray-chart}
-# Build arc paths for each ball from the trajectory (x, y coordinates)
-ggplot(res$trajectory, aes(x = x, y = y, colour = id)) +
+ggplot(traj, aes(x = x, y = y, colour = bbe_id)) +
   geom_path(linewidth = 0.9) +
   geom_point(
-    data  = res$endpoint,
-    aes(x = x_land, y = y_land, colour = id),
+    data  = ends,
+    aes(x = x_land, y = y_land, colour = bbe_id),
     shape = 4, size = 3, stroke = 1.5, show.legend = FALSE
   ) +
-  # Diamond outline (approximate)
   annotate("path",
     x = c(0, 63.6, 0, -63.6, 0),
     y = c(0, 63.6, 127.3, 63.6, 0),
@@ -244,12 +257,11 @@ ggplot(res$trajectory, aes(x = x, y = y, colour = id)) +
 
 ### Endpoint summary table
 
-The `endpoint` and `trajectory` frames share the same `id` key and join
-cleanly:
+`ends` and `traj` share the same `bbe_id` key and join cleanly:
 
 ```{r endpoint-summary}
-res$endpoint |>
-  select(id, distance, bearing, hangtime, max_height, end_speed, descent_angle) |>
+ends |>
+  select(bbe_id, distance, bearing, hangtime, max_height, end_speed, descent_angle) |>
   mutate(across(where(is.double), \(x) round(x, 1)))
 ```
 
@@ -270,7 +282,7 @@ compare <- tibble::tibble(
 
 compare |>
   mutate(
-    simulate_endpoint(exit_velo, launch_angle, ball = ball)
+    simulate_endpoint(exit_velo, launch_angle, ball = ball, bbe_id = NULL)
   ) |>
   select(ball, exit_velo, distance, hangtime, end_speed) |>
   ggplot(aes(x = exit_velo, y = distance, colour = ball, group = ball)) +
