@@ -2,9 +2,9 @@ library(baseballflightsim)
 
 # ── Type stability ─────────────────────────────────────────────────────────────
 
-test_that("simulate_endpoint returns a tibble for n=1", {
+test_that("simulate_endpoint returns a data.frame for n=1", {
   res <- simulate_endpoint(105, 28)
-  expect_s3_class(res, "tbl_df")
+  expect_s3_class(res, "data.frame")
   expect_equal(nrow(res), 1L)
   expect_named(res, c("distance","bearing","hangtime","max_height",
                        "x_land","y_land","end_speed","descent_angle","bbe_id"))
@@ -15,9 +15,9 @@ test_that("bbe_id is the last column in simulate_endpoint", {
   expect_equal(names(res)[ncol(res)], "bbe_id")
 })
 
-test_that("simulate_trajectory returns a plain tibble, not a list", {
+test_that("simulate_trajectory returns a data.frame, not a list", {
   res <- simulate_trajectory(105, 28)
-  expect_s3_class(res, "tbl_df")
+  expect_s3_class(res, "data.frame")
   # Confirm it is NOT a named list with $endpoint / $trajectory
   expect_false("endpoint"   %in% names(res))
   expect_false("trajectory" %in% names(res))
@@ -76,7 +76,7 @@ test_that("bbe_id length mismatch raises error in simulate_trajectory", {
 
 test_that("simulate_endpoint is vectorised (n > 1)", {
   res <- simulate_endpoint(c(105, 95, 85), c(28, 20, 35))
-  expect_s3_class(res, "tbl_df")
+  expect_s3_class(res, "data.frame")
   expect_equal(nrow(res), 3L)
   expect_equal(res$bbe_id, 1:3)
   expect_true(all(!is.na(res$distance)))

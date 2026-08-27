@@ -1,0 +1,6 @@
+PKG_CPPFLAGS = -I.
+
+OBJECTS = RcppExports.o rcpp_bindings.o core/calc_trajectory.o
+
+%.o: %.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@

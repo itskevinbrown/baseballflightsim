@@ -2,7 +2,7 @@
 #'
 #' @description
 #' `simulate_endpoint()` computes landing metrics for one or more batted balls.
-#' Inputs are vectorised: pass length-`n` vectors and receive an `n`-row tibble.
+#' Inputs are vectorised: pass length-`n` vectors and receive an `n`-row data frame.
 #' Length-1 arguments are recycled to `n`; any other length mismatch is an error.
 #'
 #' @param exit_velo Exit velocity in mph.
@@ -29,7 +29,7 @@
 #'   Pass `bbe_id = NULL` to omit the column entirely (useful when splicing into
 #'   a data frame that already carries its own key).
 #'
-#' @returns A [tibble::tibble()] with exactly `n` rows, in input order. Columns
+#' @returns A `data.frame` with exactly `n` rows, in input order. Columns
 #'   (in order):
 #'   \describe{
 #'     \item{`distance`}{Horizontal carry in feet at `z = 0` landing.}
@@ -161,7 +161,7 @@ simulate_endpoint <- function(exit_velo, launch_angle,
     )
   }
 
-  out <- tibble::tibble(
+  out <- data.frame(
     distance      = .pull_dbl(results, "distance"),
     bearing       = .pull_dbl(results, "bearing"),
     hangtime      = .pull_dbl(results, "hangtime"),

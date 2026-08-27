@@ -2,8 +2,8 @@
 #'
 #' @description
 #' `simulate_trajectory()` returns the flight path for one or more batted balls
-#' as a single long tibble — one row per `(bbe_id, timestep)`. Inputs are
-#' vectorised: pass length-`n` vectors and receive a long-format tibble.
+#' as a single long data frame — one row per `(bbe_id, timestep)`. Inputs are
+#' vectorised: pass length-`n` vectors and receive a long-format data frame.
 #' Length-1 arguments are recycled to `n`; any other length mismatch is an error.
 #'
 #' To get landing metrics alongside the path, call [simulate_endpoint()] with
@@ -22,7 +22,7 @@
 #'   column is always present as the leading grouping key (it is the only thing
 #'   separating one ball's rows from another's in the stacked long frame).
 #'
-#' @returns A long [tibble::tibble()] with one row per `(bbe_id, timestep)`,
+#' @returns A long `data.frame` with one row per `(bbe_id, timestep)`,
 #'   sorted by `bbe_id` then `t`. Columns (in order):
 #'   \describe{
 #'     \item{`bbe_id`}{**Leading** grouping key — always present.}
@@ -55,7 +55,7 @@
 #' \url{https://baseball.physics.illinois.edu/trajectory-calculator-new3D.html}
 #'
 #' @examples
-#' # Single ball — returns a plain tibble
+#' # Single ball — returns a data frame
 #' traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
 #' head(traj)
 #'
@@ -158,7 +158,7 @@ simulate_trajectory <- function(exit_velo, launch_angle,
 
   valid <- Filter(Negate(is.null), traj_list)
   if (length(valid) == 0L) {
-    return(tibble::tibble(
+    return(data.frame(
       bbe_id = bbe_id[integer(0L)],
       t = numeric(0L), x = numeric(0L), y = numeric(0L),
       z = numeric(0L), dist = numeric(0L),
@@ -168,5 +168,7 @@ simulate_trajectory <- function(exit_velo, launch_angle,
 
   raw <- do.call(rbind, valid)
   ord <- order(raw$bbe_id, raw$t)
-  tibble::as_tibble(raw[ord, c("bbe_id","t","x","y","z","dist","vx","vy","vz","speed")])
+  result <- raw[ord, c("bbe_id","t","x","y","z","dist","vx","vy","vz","speed")]
+  rownames(result) <- NULL
+  result
 }

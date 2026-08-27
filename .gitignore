@@ -4,3 +4,12 @@
 .Ruserdata
 inst/doc
 .positai
+
+# Build artifacts
+src/*.o
+src/*.so
+r-pkg/src/*.o
+r-pkg/src/*.so
+
+# Derived core copy (populated by sync-core.sh; canonical source is core/)
+r-pkg/src/core/

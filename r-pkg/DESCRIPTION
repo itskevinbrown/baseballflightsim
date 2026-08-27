@@ -14,14 +14,18 @@ Description: Simulates physics-based flight trajectories of batted baseballs and
     environmental factors including temperature, humidity, elevation, and wind.
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
 LinkingTo: Rcpp
-Imports: Rcpp
-Depends: 
-    R (>= 3.5)
-Suggests: 
+Imports:
+    Rcpp
+Depends:
+    R (>= 4.1.0)
+Suggests:
+    dplyr,
+    ggplot2,
     knitr,
-    rmarkdown
-VignetteBuilder: knitr
+    rmarkdown,
+    testthat (>= 3.0.0),
+    tidyr
+Config/testthat/edition: 3
