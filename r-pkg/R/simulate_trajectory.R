@@ -76,7 +76,7 @@ simulate_trajectory <- function(exit_velo, launch_angle,
                                  temp_f = 70, elev_ft = 15,
                                  relative_humidity = 50,
                                  wind_velo = 0, wind_direction = 0,
-                                 mass = NULL, circumference = NULL,
+                                 mass_oz = NULL, circumference_in = NULL,
                                  ball = "baseball",
                                  bbe_id = NULL) {
   ball <- .validate_ball(ball)
@@ -95,9 +95,9 @@ simulate_trajectory <- function(exit_velo, launch_angle,
   ))
   n <- length(args[[1L]])
 
-  bp <- .resolve_mass_circ(args$ball, mass, circumference, n)
-  args$mass          <- bp$mass
-  args$circumference <- bp$circumference
+  bp <- .resolve_mass_circ(args$ball, mass_oz, circumference_in, n)
+  args$mass_oz          <- bp$mass_oz
+  args$circumference_in <- bp$circumference_in
 
   # bbe_id = NULL (default or explicit) → auto-generate; always present
   if (is.null(bbe_id)) {
@@ -113,7 +113,7 @@ simulate_trajectory <- function(exit_velo, launch_angle,
     row <- lapply(args, `[[`, i)
     if (anyNA(unlist(row[c("exit_velo","launch_angle","spray_angle","handedness",
                            "temp_f","elev_ft","relative_humidity",
-                           "wind_velo","wind_direction","mass","circumference")]))) {
+                           "wind_velo","wind_direction","mass_oz","circumference_in")]))) {
       traj_list[[i]] <- NULL
       na_ids <- c(na_ids, as.character(bbe_id[i]))
       next
@@ -129,8 +129,8 @@ simulate_trajectory <- function(exit_velo, launch_angle,
         RH           = row$relative_humidity,
         vwind        = row$wind_velo,
         phiwind      = row$wind_direction,
-        mass         = row$mass,
-        circ         = row$circumference,
+        mass         = row$mass_oz,
+        circ         = row$circumference_in,
         full_traj    = TRUE
       ),
       error = function(e) {

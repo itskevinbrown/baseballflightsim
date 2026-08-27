@@ -17,12 +17,12 @@
 #' @param wind_direction Wind direction in degrees (same convention as
 #'   `spray_angle`). Represents the direction the wind is blowing *toward*
 #'   (0 = out to center field, 180 = in from center).
-#' @param mass Ball mass in ounces. Overrides the `ball` preset.
-#' @param circumference Ball circumference in inches. Overrides the `ball` preset.
+#' @param mass_oz Ball mass in ounces. Overrides the `ball` preset.
+#' @param circumference_in Ball circumference in inches. Overrides the `ball` preset.
 #' @param ball Ball type: `"baseball"` (default) or `"softball"`. Sets mass and
 #'   circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
-#'   `"softball"`. Ignored for any argument explicitly supplied via `mass` or
-#'   `circumference`. May be a length-`n` vector to vary ball type per row.
+#'   `"softball"`. Ignored for any argument explicitly supplied via `mass_oz` or
+#'   `circumference_in`. May be a length-`n` vector to vary ball type per row.
 #' @param bbe_id Row key. Default (argument omitted): generated as the input row
 #'   position (1-indexed integers); the `bbe_id` column is included as the last
 #'   column. Pass a character or integer vector to supply custom identifiers.
@@ -90,7 +90,7 @@ simulate_endpoint <- function(exit_velo, launch_angle,
                                temp_f = 70, elev_ft = 15,
                                relative_humidity = 50,
                                wind_velo = 0, wind_direction = 0,
-                               mass = NULL, circumference = NULL,
+                               mass_oz = NULL, circumference_in = NULL,
                                ball = "baseball",
                                bbe_id) {
   # missing → auto-generate + include; NULL → omit; vector → use + include
@@ -120,9 +120,9 @@ simulate_endpoint <- function(exit_velo, launch_angle,
   ))
   n <- length(args[[1L]])
 
-  bp <- .resolve_mass_circ(args$ball, mass, circumference, n)
-  args$mass          <- bp$mass
-  args$circumference <- bp$circumference
+  bp <- .resolve_mass_circ(args$ball, mass_oz, circumference_in, n)
+  args$mass_oz          <- bp$mass_oz
+  args$circumference_in <- bp$circumference_in
 
   if (is.null(bbe_id)) {
     bbe_id <- seq_len(n)
@@ -135,7 +135,7 @@ simulate_endpoint <- function(exit_velo, launch_angle,
     row <- lapply(args, `[[`, i)
     if (anyNA(unlist(row[c("exit_velo","launch_angle","spray_angle","handedness",
                            "temp_f","elev_ft","relative_humidity",
-                           "wind_velo","wind_direction","mass","circumference")]))) {
+                           "wind_velo","wind_direction","mass_oz","circumference_in")]))) {
       results[[i]] <- .na_endpoint_row()
       next
     }
@@ -150,8 +150,8 @@ simulate_endpoint <- function(exit_velo, launch_angle,
         RH           = row$relative_humidity,
         vwind        = row$wind_velo,
         phiwind      = row$wind_direction,
-        mass         = row$mass,
-        circ         = row$circumference,
+        mass         = row$mass_oz,
+        circ         = row$circumference_in,
         full_traj    = FALSE
       ),
       error = function(e) {

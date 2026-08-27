@@ -1,7 +1,7 @@
 # Ball-type presets (mass oz, circumference inches)
 .BALL_PRESETS <- list(
-  baseball = list(mass = 5.125, circumference = 9.125),
-  softball = list(mass = 6.625, circumference = 12.0625)
+  baseball = list(mass_oz = 5.125, circumference_in = 9.125),
+  softball = list(mass_oz = 6.625, circumference_in = 12.0625)
 )
 
 # Validate ball argument — accepts length-1 (with partial matching) or length-n.
@@ -20,25 +20,25 @@
   }
 }
 
-# Resolve mass/circumference per-row from per-row ball preset + explicit overrides.
+# Resolve mass_oz/circumference_in per-row from per-row ball preset + explicit overrides.
 # ball_vec: validated character vector of length n.
-# mass, circumference: NULL (use preset per row) or numeric (length 1 or n).
-.resolve_mass_circ <- function(ball_vec, mass, circumference, n) {
-  if (!is.null(mass)) {
-    if (length(mass) == 1L) mass <- rep(mass, n)
-    else if (length(mass) != n)
-      stop(sprintf("mass must have length 1 or %d", n), call. = FALSE)
+# mass_oz, circumference_in: NULL (use preset per row) or numeric (length 1 or n).
+.resolve_mass_circ <- function(ball_vec, mass_oz, circumference_in, n) {
+  if (!is.null(mass_oz)) {
+    if (length(mass_oz) == 1L) mass_oz <- rep(mass_oz, n)
+    else if (length(mass_oz) != n)
+      stop(sprintf("mass_oz must have length 1 or %d", n), call. = FALSE)
   } else {
-    mass <- vapply(ball_vec, function(b) .BALL_PRESETS[[b]]$mass, numeric(1L))
+    mass_oz <- vapply(ball_vec, function(b) .BALL_PRESETS[[b]]$mass_oz, numeric(1L))
   }
-  if (!is.null(circumference)) {
-    if (length(circumference) == 1L) circumference <- rep(circumference, n)
-    else if (length(circumference) != n)
-      stop(sprintf("circumference must have length 1 or %d", n), call. = FALSE)
+  if (!is.null(circumference_in)) {
+    if (length(circumference_in) == 1L) circumference_in <- rep(circumference_in, n)
+    else if (length(circumference_in) != n)
+      stop(sprintf("circumference_in must have length 1 or %d", n), call. = FALSE)
   } else {
-    circumference <- vapply(ball_vec, function(b) .BALL_PRESETS[[b]]$circumference, numeric(1L))
+    circumference_in <- vapply(ball_vec, function(b) .BALL_PRESETS[[b]]$circumference_in, numeric(1L))
   }
-  list(mass = mass, circumference = circumference)
+  list(mass_oz = mass_oz, circumference_in = circumference_in)
 }
 
 # Validate that all args are length 1 or length n; recycle length-1 to n.

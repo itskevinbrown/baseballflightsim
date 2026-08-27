@@ -14,8 +14,8 @@ simulate_endpoint(
   relative_humidity = 50,
   wind_velo = 0,
   wind_direction = 0,
-  mass = NULL,
-  circumference = NULL,
+  mass_oz = NULL,
+  circumference_in = NULL,
   ball = "baseball",
   bbe_id
 )
@@ -42,14 +42,14 @@ field, negative = right field.}
 \code{spray_angle}). Represents the direction the wind is blowing \emph{toward}
 (0 = out to center field, 180 = in from center).}
 
-\item{mass}{Ball mass in ounces. Overrides the \code{ball} preset.}
+\item{mass_oz}{Ball mass in ounces. Overrides the \code{ball} preset.}
 
-\item{circumference}{Ball circumference in inches. Overrides the \code{ball} preset.}
+\item{circumference_in}{Ball circumference in inches. Overrides the \code{ball} preset.}
 
 \item{ball}{Ball type: \code{"baseball"} (default) or \code{"softball"}. Sets mass and
 circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
-\code{"softball"}. Ignored for any argument explicitly supplied via \code{mass} or
-\code{circumference}. May be a length-\code{n} vector to vary ball type per row.}
+\code{"softball"}. Ignored for any argument explicitly supplied via \code{mass_oz} or
+\code{circumference_in}. May be a length-\code{n} vector to vary ball type per row.}
 
 \item{bbe_id}{Row key. Default (argument omitted): generated as the input row
 position (1-indexed integers); the \code{bbe_id} column is included as the last
@@ -58,7 +58,7 @@ Pass \code{bbe_id = NULL} to omit the column entirely (useful when splicing into
 a data frame that already carries its own key).}
 }
 \value{
-A \code{\link[tibble:tibble]{tibble::tibble()}} with exactly \code{n} rows, in input order. Columns
+A \code{data.frame} with exactly \code{n} rows, in input order. Columns
 (in order):
 \describe{
 \item{\code{distance}}{Horizontal carry in feet at \code{z = 0} landing.}
@@ -77,7 +77,7 @@ numeric, so existing scalar call sites continue to work.
 }
 \description{
 \code{simulate_endpoint()} computes landing metrics for one or more batted balls.
-Inputs are vectorised: pass length-\code{n} vectors and receive an \code{n}-row tibble.
+Inputs are vectorised: pass length-\code{n} vectors and receive an \code{n}-row data frame.
 Length-1 arguments are recycled to \code{n}; any other length mismatch is an error.
 }
 \details{

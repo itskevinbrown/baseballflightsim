@@ -15,6 +15,6 @@ copy_to() {
 }
 
 copy_to "$REPO_ROOT/r-pkg"
-# copy_to "$REPO_ROOT/py-pkg"   # uncomment when a Python binding is added
+copy_to "$REPO_ROOT/py-pkg"
 
 echo "Core synced."

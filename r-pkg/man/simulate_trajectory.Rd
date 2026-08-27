@@ -14,8 +14,8 @@ simulate_trajectory(
   relative_humidity = 50,
   wind_velo = 0,
   wind_direction = 0,
-  mass = NULL,
-  circumference = NULL,
+  mass_oz = NULL,
+  circumference_in = NULL,
   ball = "baseball",
   bbe_id = NULL
 )
@@ -42,14 +42,14 @@ field, negative = right field.}
 \code{spray_angle}). Represents the direction the wind is blowing \emph{toward}
 (0 = out to center field, 180 = in from center).}
 
-\item{mass}{Ball mass in ounces. Overrides the \code{ball} preset.}
+\item{mass_oz}{Ball mass in ounces. Overrides the \code{ball} preset.}
 
-\item{circumference}{Ball circumference in inches. Overrides the \code{ball} preset.}
+\item{circumference_in}{Ball circumference in inches. Overrides the \code{ball} preset.}
 
 \item{ball}{Ball type: \code{"baseball"} (default) or \code{"softball"}. Sets mass and
 circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
-\code{"softball"}. Ignored for any argument explicitly supplied via \code{mass} or
-\code{circumference}. May be a length-\code{n} vector to vary ball type per row.}
+\code{"softball"}. Ignored for any argument explicitly supplied via \code{mass_oz} or
+\code{circumference_in}. May be a length-\code{n} vector to vary ball type per row.}
 
 \item{bbe_id}{Row key. Default (argument omitted or \code{NULL}): generated as the
 input row position (1-indexed integers). Pass a character or integer vector
@@ -58,7 +58,7 @@ column is always present as the leading grouping key (it is the only thing
 separating one ball's rows from another's in the stacked long frame).}
 }
 \value{
-A long \code{\link[tibble:tibble]{tibble::tibble()}} with one row per \verb{(bbe_id, timestep)},
+A long \code{data.frame} with one row per \verb{(bbe_id, timestep)},
 sorted by \code{bbe_id} then \code{t}. Columns (in order):
 \describe{
 \item{\code{bbe_id}}{\strong{Leading} grouping key — always present.}
@@ -78,8 +78,8 @@ input. NA-input \code{bbe_id}s produce no rows and emit a warning.
 }
 \description{
 \code{simulate_trajectory()} returns the flight path for one or more batted balls
-as a single long tibble — one row per \verb{(bbe_id, timestep)}. Inputs are
-vectorised: pass length-\code{n} vectors and receive a long-format tibble.
+as a single long data frame — one row per \verb{(bbe_id, timestep)}. Inputs are
+vectorised: pass length-\code{n} vectors and receive a long-format data frame.
 Length-1 arguments are recycled to \code{n}; any other length mismatch is an error.
 
 To get landing metrics alongside the path, call \code{\link[=simulate_endpoint]{simulate_endpoint()}} with
@@ -96,7 +96,7 @@ trajectory is guaranteed to match \code{simulate_endpoint()}'s \code{distance} f
 same input.
 }
 \examples{
-# Single ball — returns a plain tibble
+# Single ball — returns a data frame
 traj <- simulate_trajectory(exit_velo = 105, launch_angle = 28)
 head(traj)
 

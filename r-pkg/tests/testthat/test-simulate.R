@@ -172,14 +172,14 @@ test_that("ball='softball' differs from baseball for identical kinematics", {
 
 test_that("ball='softball' matches explicit softball mass/circumference", {
   sb_ball   <- simulate_endpoint(80, 25, ball = "softball")
-  sb_manual <- simulate_endpoint(80, 25, mass = 6.625, circumference = 12.0625)
+  sb_manual <- simulate_endpoint(80, 25, mass_oz = 6.625, circumference_in = 12.0625)
   expect_equal(sb_ball$distance, sb_manual$distance, tolerance = 1e-12)
 })
 
 test_that("explicit mass/circumference overrides ball preset", {
   bb            <- simulate_endpoint(80, 25, ball = "baseball")
   sb_overridden <- simulate_endpoint(80, 25, ball = "softball",
-                                      mass = 5.125, circumference = 9.125)
+                                      mass_oz = 5.125, circumference_in = 9.125)
   expect_equal(bb$distance, sb_overridden$distance, tolerance = 1e-12)
 })
 
