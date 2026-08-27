@@ -13,3 +13,6 @@ r-pkg/src/*.so
 
 # Derived core copy (populated by sync-core.sh; canonical source is core/)
 r-pkg/src/core/
+
+# Dev files
+API_SPEC.md
