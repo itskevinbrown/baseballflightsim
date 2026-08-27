@@ -150,7 +150,7 @@ test_that("trajectory final row has z = 0 exactly", {
 test_that("trajectory last (x, y) is consistent with dist", {
   traj <- simulate_trajectory(105, 28)
   last <- traj[nrow(traj), ]
-  computed_dist <- sqrt(last$x^2 + (last$y - 2)^2)
+  computed_dist <- sqrt(last$x^2 + last$y^2)
   expect_equal(computed_dist, last$dist, tolerance = 1e-10)
 })
 

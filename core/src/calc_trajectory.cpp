@@ -114,7 +114,7 @@ SimResult simulate(double exit,
   xA.push_back(x);  yA.push_back(y);  zA.push_back(z);
   tA.push_back(0.0);
   vxA.push_back(vx); vyA.push_back(vy); vzA.push_back(vz);
-  distA.push_back(0.0);
+  distA.push_back(sqrt(square(x0) + square(y0)));  // distance from home plate to contact point
   vwA.push_back(vw0); SA.push_back(S0);
 
   // ── Integration loop ─────────────────────────────────────────────────────────
@@ -150,7 +150,7 @@ SimResult simulate(double exit,
 
     xA.push_back(x);  yA.push_back(y);  zA.push_back(z);
     vxA.push_back(vx); vyA.push_back(vy); vzA.push_back(vz);
-    distA.push_back(sqrt(square(x - x0) + square(y - y0)));
+    distA.push_back(sqrt(square(x) + square(y)));
 
     const double t_new  = t_i + dt;
     tA.push_back(t_new);
@@ -178,9 +178,9 @@ SimResult simulate(double exit,
   const double vx_land = vxA[end-1] + frac * (vxA[end] - vxA[end-1]);
   const double vy_land = vyA[end-1] + frac * (vyA[end] - vyA[end-1]);
   const double vz_land = vzA[end-1] + frac * (vzA[end] - vzA[end-1]);
-  const double d_land  = sqrt(square(x_land - x0) + square(y_land - y0));
+  const double d_land  = sqrt(square(x_land) + square(y_land));
 
-  const double bearing     = atan2(x_land - x0, y_land - y0) * rad_to_deg;
+  const double bearing     = atan2(x_land, y_land) * rad_to_deg;
   const double speed_land  = sqrt(square(vx_land) + square(vy_land) + square(vz_land));
   const double end_speed   = speed_land / fps_per_mph;
   const double desc_angle  = atan2(-vz_land, sqrt(square(vx_land) + square(vy_land))) * rad_to_deg;
