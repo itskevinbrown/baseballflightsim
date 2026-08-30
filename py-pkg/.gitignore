@@ -1,6 +1,3 @@
-# Derived core copy (populated by sync-core.sh; canonical source is core/)
-src/core/
-
 # Build artifacts
 build/
 dist/
