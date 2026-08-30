@@ -8,7 +8,9 @@ path through the air.
 Available in both R and Python.
 
 - 📦 **R** — [`r-pkg/`](r-pkg/) · `devtools::install_github("itskevinbrown/baseballflightsim", subdir = "r-pkg")`
-- 🐍 **Python** — [`py-pkg/`](py-pkg/) · `pip install baseballflightsim`
+- 🐍 **Python** — [`py-pkg/`](py-pkg/)
+  - pip: `pip install "baseballflightsim @ git+https://github.com/itskevinbrown/baseballflightsim.git#subdirectory=py-pkg"`
+  - uv: `uv add "baseballflightsim @ git+https://github.com/itskevinbrown/baseballflightsim.git#subdirectory=py-pkg"`
 - 🌐 **Web App** [baseballflightsim.com](https://baseballflightsim.com)
 
 ## What it does

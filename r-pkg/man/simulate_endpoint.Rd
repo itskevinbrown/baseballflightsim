@@ -47,8 +47,13 @@ field, negative = right field.}
 \item{circumference_in}{Ball circumference in inches. Overrides the \code{ball} preset.}
 
 \item{ball}{Ball type: \code{"baseball"} (default) or \code{"softball"}. Sets mass and
-circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
-\code{"softball"}. Ignored for any argument explicitly supplied via \code{mass_oz} or
+circumference presets when \code{"softball"}:
+\itemize{
+\item \code{"baseball"}: 5.125 oz, 9.125 in circumference
+\item \code{"softball"}: 6.625 oz, 12.0625 in circumference
+}
+
+Ignored for any argument explicitly supplied via \code{mass_oz} or
 \code{circumference_in}. May be a length-\code{n} vector to vary ball type per row.}
 
 \item{bbe_id}{Row key. Default (argument omitted): generated as the input row

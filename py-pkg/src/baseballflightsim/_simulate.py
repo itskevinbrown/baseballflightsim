@@ -73,8 +73,12 @@ def simulate_endpoint(
         Ball circumference in inches. Overrides the ``ball`` preset.
     ball : str or array-like, default "baseball"
         Ball type: ``"baseball"`` or ``"softball"``. Sets mass/circumference
-        presets (fast-pitch softball: 6.625 oz, 12.0625 in). Ignored for
-        any argument explicitly supplied via ``mass_oz`` or
+        presets:
+
+        - ``"baseball"``: 5.125 oz, 9.125 in circumference
+        - ``"softball"``: 6.625 oz, 12.0625 in circumference
+
+        Ignored for any argument explicitly supplied via ``mass_oz`` or
         ``circumference_in``.
     bbe_id : array-like or None, optional
         Row key. Default (argument omitted): generated as 0-indexed integers;
@@ -217,7 +221,14 @@ def simulate_trajectory(
     circumference_in : float or array-like, optional
         Ball circumference in inches. Overrides the ``ball`` preset.
     ball : str or array-like, default "baseball"
-        Ball type: ``"baseball"`` or ``"softball"``.
+        Ball type: ``"baseball"`` or ``"softball"``. Sets mass/circumference
+        presets:
+
+        - ``"baseball"``: 5.125 oz, 9.125 in circumference
+        - ``"softball"``: 6.625 oz, 12.0625 in circumference
+
+        Ignored for any argument explicitly supplied via ``mass_oz`` or
+        ``circumference_in``.
     bbe_id : array-like, optional
         Row key. Default (``None``): generated as 0-indexed integers. Always
         present in the output (cannot be omitted — it is the only column that

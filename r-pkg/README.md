@@ -17,7 +17,7 @@ devtools::install_github("itskevinbrown/baseballflightsim", subdir = "r-pkg")
 ```r
 library(baseballflightsim)
 
-simulate_endpoint(exit_velo = 105, launch_angle = 28, mass_oz = 5.125)
+simulate_endpoint(exit_velo = 105, launch_angle = 28)
 #>  distance  bearing hangtime max_height  x_land   y_land end_speed descent_angle bbe_id
 #> 423.6869 6.147453 5.597693   96.07426 45.3716 421.2506  55.66716      48.28955      1
 ```
@@ -69,7 +69,7 @@ simulate_endpoint(exit_velo = 80, launch_angle = 25, ball = "softball")
 | `wind_direction` | `0` | Direction wind blows *toward*, same convention as `spray_angle` |
 | `mass_oz` | `NULL` | Ball mass, oz. `NULL` uses the `ball` preset |
 | `circumference_in` | `NULL` | Ball circumference, in. `NULL` uses the `ball` preset |
-| `ball` | `"baseball"` | `"baseball"` or `"softball"` — sets mass/circumference presets |
+| `ball` | `"baseball"` | `"baseball"` (5.125 oz, 9.125 in) or `"softball"` (6.625 oz, 12.0625 in) — sets mass/circumference presets |
 | `bbe_id` | row number | Row key linking `simulate_trajectory()` output back to inputs, and to `simulate_endpoint()` via a join |
 
 Full parameter and return-value documentation: `?simulate_endpoint`,

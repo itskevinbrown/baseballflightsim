@@ -20,8 +20,11 @@
 #' @param mass_oz Ball mass in ounces. Overrides the `ball` preset.
 #' @param circumference_in Ball circumference in inches. Overrides the `ball` preset.
 #' @param ball Ball type: `"baseball"` (default) or `"softball"`. Sets mass and
-#'   circumference to fast-pitch softball values (6.625 oz, 12.0625 in) when
-#'   `"softball"`. Ignored for any argument explicitly supplied via `mass_oz` or
+#'   circumference presets when `"softball"`:
+#'   - `"baseball"`: 5.125 oz, 9.125 in circumference
+#'   - `"softball"`: 6.625 oz, 12.0625 in circumference
+#'
+#'   Ignored for any argument explicitly supplied via `mass_oz` or
 #'   `circumference_in`. May be a length-`n` vector to vary ball type per row.
 #' @param bbe_id Row key. Default (argument omitted): generated as the input row
 #'   position (1-indexed integers); the `bbe_id` column is included as the last
