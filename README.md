@@ -15,20 +15,20 @@ Available in both R and Python.
 
 ## What it does
 
-Two core operations, available in both languages:
+Two core functions, in both languages: one returns where a batted ball
+lands, the other returns its full flight path. Both take exit velocity,
+launch angle, spray angle, and environmental conditions (temperature,
+elevation, humidity, wind) as input.
 
-- **Endpoint** — exit velocity, launch angle, spray angle, and environmental
-  conditions in; distance, hang time, landing spot, and other landing metrics
-  out.
-- **Trajectory** — the same inputs, but returns the full flight path: position
-  and velocity at every timestep.
-
-Both account for drag, Magnus force from spin, and environmental effects —
-temperature, elevation, humidity, and wind.
-
-```r
-simulate_endpoint(exit_velo = 105, launch_angle = 28)
 ```
+simulate_endpoint(exit_velo = 105, launch_angle = 28)
+# Returns: distance, bearing, hang time, landing spot, and more
+
+simulate_trajectory(exit_velo = 105, launch_angle = 28)
+# Returns: position and velocity at every 0.01s timestep
+```
+
+Full parameter reference and examples: [R](r-pkg/) · [Python](py-pkg/)
 
 ## Implementation
 
