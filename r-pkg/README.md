@@ -1,4 +1,4 @@
-# baseballflightsim
+# baseballflightsim <img src="man/figures/logo.png" align="right" height="139" />
 
 Physics-based flight simulation for batted baseballs and softballs. Give it an
 exit velocity and launch angle and get back where the ball lands, how long it

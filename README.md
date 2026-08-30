@@ -1,4 +1,4 @@
-# baseballflightsim
+# baseballflightsim <img src="r-pkg/man/figures/logo.png" align="right" height="139" />
 
 A physics-based batted-ball flight simulator, built on Alan Nathan's
 trajectory model and validated against real Statcast data. Input an exit
