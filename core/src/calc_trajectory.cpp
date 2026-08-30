@@ -207,10 +207,10 @@ SimResult simulate(double exit,
       pt.y     = yA[j];
       pt.z     = zA[j];
       pt.dist  = distA[j];
-      pt.vx    = vxA[j];
-      pt.vy    = vyA[j];
-      pt.vz    = vzA[j];
-      pt.speed = sqrt(square(vxA[j]) + square(vyA[j]) + square(vzA[j]));
+      pt.vx    = vxA[j]  / fps_per_mph;
+      pt.vy    = vyA[j]  / fps_per_mph;
+      pt.vz    = vzA[j]  / fps_per_mph;
+      pt.speed = sqrt(square(vxA[j]) + square(vyA[j]) + square(vzA[j])) / fps_per_mph;
       result.path.push_back(pt);
     }
 
@@ -221,10 +221,10 @@ SimResult simulate(double exit,
     landing.y     = y_land;
     landing.z     = 0.0;
     landing.dist  = d_land;
-    landing.vx    = vx_land;
-    landing.vy    = vy_land;
-    landing.vz    = vz_land;
-    landing.speed = speed_land;
+    landing.vx    = vx_land  / fps_per_mph;
+    landing.vy    = vy_land  / fps_per_mph;
+    landing.vz    = vz_land  / fps_per_mph;
+    landing.speed = speed_land / fps_per_mph;
     result.path.push_back(landing);
   }
 

@@ -72,10 +72,10 @@ sorted by \code{bbe_id} then \code{t}. Columns (in order):
 \item{\code{y}}{Forward position in feet (starts at contact offset ~2 ft).}
 \item{\code{z}}{Height in feet (starts at ~3 ft, ends at exactly 0).}
 \item{\code{dist}}{Horizontal carry from home in feet (\verb{sqrt(x²+y²)}).}
-\item{\code{vx}}{Lateral velocity in ft/s.}
-\item{\code{vy}}{Forward velocity in ft/s.}
-\item{\code{vz}}{Vertical velocity in ft/s.}
-\item{\code{speed}}{\verb{sqrt(vx²+vy²+vz²)} in ft/s.}
+\item{\code{vx}}{Lateral velocity in mph.}
+\item{\code{vy}}{Forward velocity in mph.}
+\item{\code{vz}}{Vertical velocity in mph.}
+\item{\code{speed}}{\verb{sqrt(vx²+vy²+vz²)} in mph.}
 }
 The final row per \code{bbe_id} is interpolated to exactly \code{z = 0}, so \code{dist}
 on the last row equals \code{simulate_endpoint()}'s \code{distance} for the same

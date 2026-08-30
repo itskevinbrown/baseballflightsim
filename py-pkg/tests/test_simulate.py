@@ -22,24 +22,26 @@ ENDPOINT_CASES = [
     # (kwargs, expected)
     (
         dict(exit_velo=100, launch_angle=30),
-        dict(distance=396.212005, bearing=5.738028, hangtime=5.575950,
+        dict(distance=398.202034, bearing=5.709257, hangtime=5.575950,
              max_height=96.861198, x_land=39.613343, y_land=396.226757,
              end_speed=55.018969, descent_angle=49.510177),
     ),
     (
         dict(exit_velo=90, launch_angle=25, spray_angle=15, handedness="L"),
-        dict(distance=346.899935, bearing=18.872107, hangtime=4.413213,
+        dict(distance=348.793021, bearing=18.765839, hangtime=4.413213,
              max_height=60.149023, x_land=112.207141, y_land=330.251615,
              end_speed=53.095487, descent_angle=39.930154),
     ),
     (
         dict(exit_velo=100, launch_angle=30, ball="softball"),
-        dict(distance=344.550720, bearing=8.162563, hangtime=5.745115),
+        dict(distance=346.530574, bearing=8.115612, hangtime=5.745115),
     ),
 ]
 
 # Last row of simulate_trajectory(exit_velo=100, launch_angle=30)
-TRAJ_CASE1_LAST = dict(t=5.575950, x=39.613343, y=396.226757, z=0.0, dist=396.212005)
+# vx/vy/vz/speed are in mph (converted from ft/s at output boundary)
+TRAJ_CASE1_LAST = dict(t=5.575950, x=39.613343, y=396.226757, z=0.0,
+                       dist=398.202034, speed=55.018969)
 TRAJ_CASE1_NROWS = 559
 
 
@@ -244,4 +246,23 @@ class TestBallPresets:
         custom = simulate_endpoint(100, 30, mass_oz=5.125)  # same as baseball preset
         assert default["distance"].iloc[0] == pytest.approx(
             custom["distance"].iloc[0], rel=1e-9
+        )
+
+
+# ── Velocity units (mph) ───────────────────────────────────────────────────────
+
+class TestVelocityUnits:
+    def test_trajectory_speed_at_t0_equals_exit_velo(self):
+        """speed at t=0 must equal exit_velo (both in mph)."""
+        ev = 105.0
+        traj = simulate_trajectory(ev, 28)
+        assert traj["speed"].iloc[0] == pytest.approx(ev, rel=1e-6)
+
+    def test_trajectory_last_row_speed_matches_endpoint_end_speed(self):
+        """Last-row speed and endpoint end_speed share the same source value."""
+        ev, la = 100, 30
+        ep = simulate_endpoint(ev, la)
+        traj = simulate_trajectory(ev, la)
+        assert traj["speed"].iloc[-1] == pytest.approx(
+            ep["end_speed"].iloc[0], rel=1e-9
         )

@@ -211,6 +211,20 @@ test_that("NA input omitted from trajectory with a warning", {
   expect_true(3L %in% unique(traj$bbe_id))
 })
 
+# ── Velocity units (mph) ─────────────────────────────────────────────────────
+
+test_that("trajectory speed at t=0 equals exit_velo (mph)", {
+  ev <- 105
+  traj <- simulate_trajectory(ev, 28)
+  expect_equal(traj$speed[1L], ev, tolerance = 1e-6)
+})
+
+test_that("trajectory last-row speed matches endpoint end_speed", {
+  ep   <- simulate_endpoint(100, 30)
+  traj <- simulate_trajectory(100, 30)
+  expect_equal(traj$speed[nrow(traj)], ep$end_speed, tolerance = 1e-10)
+})
+
 # ── end_speed / descent_angle sanity ─────────────────────────────────────────
 
 test_that("end_speed is positive and less than exit_velo (energy lost to drag)", {

@@ -239,8 +239,8 @@ def simulate_trajectory(
     pandas.DataFrame
         Long-format DataFrame sorted by ``bbe_id`` then ``t``. Columns (in
         order): ``bbe_id``, ``t`` (s), ``x`` (ft), ``y`` (ft), ``z`` (ft),
-        ``dist`` (ft), ``vx`` (ft/s), ``vy`` (ft/s), ``vz`` (ft/s),
-        ``speed`` (ft/s). The final row per ``bbe_id`` is interpolated to
+        ``dist`` (ft), ``vx`` (mph), ``vy`` (mph), ``vz`` (mph),
+        ``speed`` (mph). The final row per ``bbe_id`` is interpolated to
         exactly ``z = 0``, so its ``dist`` matches
         :func:`simulate_endpoint`'s ``distance`` for the same input.
         NaN-input balls produce no rows and emit a warning.

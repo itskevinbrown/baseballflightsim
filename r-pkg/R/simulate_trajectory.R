@@ -31,10 +31,10 @@
 #'     \item{`y`}{Forward position in feet (starts at contact offset ~2 ft).}
 #'     \item{`z`}{Height in feet (starts at ~3 ft, ends at exactly 0).}
 #'     \item{`dist`}{Horizontal carry from home in feet (`sqrt(x²+y²)`).}
-#'     \item{`vx`}{Lateral velocity in ft/s.}
-#'     \item{`vy`}{Forward velocity in ft/s.}
-#'     \item{`vz`}{Vertical velocity in ft/s.}
-#'     \item{`speed`}{`sqrt(vx²+vy²+vz²)` in ft/s.}
+#'     \item{`vx`}{Lateral velocity in mph.}
+#'     \item{`vy`}{Forward velocity in mph.}
+#'     \item{`vz`}{Vertical velocity in mph.}
+#'     \item{`speed`}{`sqrt(vx²+vy²+vz²)` in mph.}
 #'   }
 #'   The final row per `bbe_id` is interpolated to exactly `z = 0`, so `dist`
 #'   on the last row equals `simulate_endpoint()`'s `distance` for the same
