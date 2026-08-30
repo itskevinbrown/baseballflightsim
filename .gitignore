@@ -10,6 +10,8 @@ src/*.o
 src/*.so
 r-pkg/src/*.o
 r-pkg/src/*.so
+r-pkg/src/**/*.o
+r-pkg/src/**/*.so
 
 # Dev files
 API_SPEC.md
